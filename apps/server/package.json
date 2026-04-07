@@ -1,0 +1,18 @@
+{
+  "name": "food-delivery-server",
+  "version": "1.0.0",
+  "private": true,
+  "main": "src/index.js",
+  "scripts": {
+    "dev": "node --watch src/index.js",
+    "start": "node src/index.js",
+    "generate:images": "node src/scripts/generate-all-images.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "openai": "^6.1.0",
+    "sql.js": "^1.13.0"
+  }
+}
