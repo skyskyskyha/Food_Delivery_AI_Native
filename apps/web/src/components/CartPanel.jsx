@@ -54,19 +54,20 @@ export function CartPanel({
         </div>
 
         <div className="cart-list">
-          {items.length === 0 ? (
-            <p className="empty">先从中间的菜单里加一些菜。</p>
-          ) : (
-            items.map((item) => (
-              <div key={item.id} className="cart-row">
-                <span>
-                  {item.name} x {item.quantity}
-                </span>
-                <strong>{currency(item.subtotal)}</strong>
-              </div>
-            ))
-          )}
-        </div>
+              {items.length === 0 ? (
+                <p className="empty">先从中间的菜单里加一些菜。</p>
+              ) : (
+                items.map((item) => (
+                  <div key={item.cartKey} className="cart-row">
+                    <span>
+                      {item.name} x {item.quantity}
+                      {item.selectedOptions?.length ? ` (${item.selectedOptions.map((option) => option.name).join(" / ")})` : ""}
+                    </span>
+                    <strong>{currency(item.subtotal)}</strong>
+                  </div>
+                ))
+              )}
+            </div>
 
         <div className="summary">
           <div className="row between">

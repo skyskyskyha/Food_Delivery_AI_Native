@@ -1,9 +1,17 @@
 import { useEffect, useMemo, useState } from "react";
 import { CartPanel } from "../components/CartPanel";
+import { CustomizationModal } from "../components/CustomizationModal";
 import { ShopDetail } from "../components/ShopDetail";
 import { ShopList } from "../components/ShopList";
 import { UserToolbar } from "../components/UserToolbar";
 import { api, DEMO_USER_ID } from "../services/api";
+
+function buildCartKey(productId, selectedOptions) {
+  const optionIds = (selectedOptions || [])
+    .map((option) => Number(option.optionId || option.id))
+    .sort((a, b) => a - b);
+  return `${productId}:${optionIds.join("-")}`;
+}
 
 export function UserHome() {
   const [shops, setShops] = useState([]);
@@ -16,6 +24,7 @@ export function UserHome() {
   const [cart, setCart] = useState({});
   const [rechargeAmount, setRechargeAmount] = useState("50");
   const [orderResult, setOrderResult] = useState(null);
+  const [customizingProduct, setCustomizingProduct] = useState(null);
 
   async function loadShopList(nextCategory = activeCategory, nextSearch = search) {
     const data = await api.getUserShops({
@@ -54,46 +63,97 @@ export function UserHome() {
     loadSelectedShop(selectedShopId).catch(console.error);
   }, [selectedShopId]);
 
-  const selectedQuantities = selectedShop ? cart[selectedShop.id] || {} : {};
+  const selectedCartItems = selectedShop ? cart[selectedShop.id] || [] : [];
+  const selectedQuantities = selectedCartItems.reduce((acc, item) => {
+    acc[item.productId] = (acc[item.productId] || 0) + item.quantity;
+    return acc;
+  }, {});
 
-  const cartItems = useMemo(() => {
-    if (!selectedShop) {
-      return [];
-    }
-
-    return selectedShop.products
-      .filter((product) => selectedQuantities[product.id] > 0)
-      .map((product) => ({
-        ...product,
-        quantity: selectedQuantities[product.id],
-        subtotal: selectedQuantities[product.id] * product.price,
-      }));
-  }, [selectedShop, selectedQuantities]);
+  const cartItems = useMemo(() => selectedCartItems, [selectedCartItems]);
 
   const itemsTotal = cartItems.reduce((sum, item) => sum + item.subtotal, 0);
   const total = itemsTotal + (selectedShop?.deliveryFee || 0);
 
-  function updateQuantity(productId, delta) {
+  async function handleCustomize(productId) {
+    const product = await api.getUserProduct(productId);
+    setCustomizingProduct(product);
+  }
+
+  function handleQuickAdd(product) {
     if (!selectedShop) {
       return;
     }
 
+    const cartKey = buildCartKey(product.id, []);
     setOrderResult(null);
     setCart((current) => {
-      const nextShopCart = { ...(current[selectedShop.id] || {}) };
-      const nextValue = Math.max((nextShopCart[productId] || 0) + delta, 0);
+      const currentItems = [...(current[selectedShop.id] || [])];
+      const existingIndex = currentItems.findIndex((entry) => entry.cartKey === cartKey);
 
-      if (nextValue === 0) {
-        delete nextShopCart[productId];
+      if (existingIndex >= 0) {
+        currentItems[existingIndex] = {
+          ...currentItems[existingIndex],
+          quantity: currentItems[existingIndex].quantity + 1,
+          subtotal: currentItems[existingIndex].subtotal + product.price,
+        };
       } else {
-        nextShopCart[productId] = nextValue;
+        currentItems.push({
+          cartKey,
+          productId: product.id,
+          name: product.name,
+          quantity: 1,
+          basePrice: product.price,
+          unitPrice: product.price,
+          subtotal: product.price,
+          selectedOptions: [],
+        });
       }
 
       return {
         ...current,
-        [selectedShop.id]: nextShopCart,
+        [selectedShop.id]: currentItems,
       };
     });
+  }
+
+  function handleCustomizationConfirm(item) {
+    if (!selectedShop) {
+      return;
+    }
+
+    const cartKey = buildCartKey(item.product.id, item.selectedOptions);
+    setOrderResult(null);
+    setCart((current) => {
+      const currentItems = [...(current[selectedShop.id] || [])];
+      const existingIndex = currentItems.findIndex((entry) => entry.cartKey === cartKey);
+      const nextEntry = {
+        cartKey,
+        productId: item.product.id,
+        name: item.product.name,
+        quantity: item.quantity,
+        basePrice: item.product.price,
+        unitPrice: item.unitPrice,
+        subtotal: item.unitPrice * item.quantity,
+        selectedOptions: item.selectedOptions,
+      };
+
+      if (existingIndex >= 0) {
+        currentItems[existingIndex] = {
+          ...currentItems[existingIndex],
+          quantity: currentItems[existingIndex].quantity + item.quantity,
+          subtotal:
+            currentItems[existingIndex].subtotal + item.unitPrice * item.quantity,
+        };
+      } else {
+        currentItems.push(nextEntry);
+      }
+
+      return {
+        ...current,
+        [selectedShop.id]: currentItems,
+      };
+    });
+    setCustomizingProduct(null);
   }
 
   async function handleFavorite(shopId) {
@@ -114,15 +174,18 @@ export function UserHome() {
 
     const result = await api.simulateOrder({
       userId: DEMO_USER_ID,
-      shopId: selectedShop.id,
-      items: cartItems.map((item) => ({
-        productId: item.id,
-        quantity: item.quantity,
-      })),
+        shopId: selectedShop.id,
+        items: cartItems.map((item) => ({
+          productId: item.productId,
+          quantity: item.quantity,
+          selectedOptions: item.selectedOptions.map((option) => ({
+            optionId: option.optionId,
+          })),
+        })),
     });
 
     setOrderResult(result);
-    setCart((current) => ({ ...current, [selectedShop.id]: {} }));
+    setCart((current) => ({ ...current, [selectedShop.id]: [] }));
   }
 
   async function handleCategoryChange(nextCategory) {
@@ -152,8 +215,8 @@ export function UserHome() {
           shop={selectedShop}
           quantities={selectedQuantities}
           onToggleFavorite={handleFavorite}
-          onDecrease={(productId) => updateQuantity(productId, -1)}
-          onIncrease={(productId) => updateQuantity(productId, 1)}
+          onCustomize={handleCustomize}
+          onQuickAdd={handleQuickAdd}
         />
         <CartPanel
           user={user}
@@ -168,6 +231,13 @@ export function UserHome() {
           orderResult={orderResult}
         />
       </main>
+
+      <CustomizationModal
+        open={Boolean(customizingProduct)}
+        product={customizingProduct}
+        onClose={() => setCustomizingProduct(null)}
+        onConfirm={handleCustomizationConfirm}
+      />
     </>
   );
 }

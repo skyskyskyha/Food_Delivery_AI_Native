@@ -1,7 +1,12 @@
 require("dotenv").config({ path: require("path").join(__dirname, "../../../../.env") });
 
 const { initDb, query, run } = require("../db");
-const { generateImageAsset, hasGeneratedAsset, isConfigured } = require("../services/imageService");
+const {
+  findExistingGeneratedAsset,
+  generateImageAsset,
+  hasGeneratedAsset,
+  isConfigured,
+} = require("../services/imageService");
 
 async function generateMissingShopImages() {
   const shops = query(
@@ -17,6 +22,14 @@ async function generateMissingShopImages() {
     if (shop.image_url && hasGeneratedAsset(shop.image_url)) {
       skipped += 1;
       console.log(`Skip shop ${shop.id}: ${shop.name}`);
+      continue;
+    }
+
+    const existingAsset = findExistingGeneratedAsset("shops", shop.slug || shop.name);
+    if (existingAsset) {
+      run("UPDATE shops SET image_url = ? WHERE id = ?", [existingAsset.publicUrl, shop.id]);
+      skipped += 1;
+      console.log(`Reuse shop ${shop.id}: ${shop.name} -> ${existingAsset.publicUrl}`);
       continue;
     }
 
@@ -52,6 +65,14 @@ async function generateMissingProductImages() {
     if (product.image_url && hasGeneratedAsset(product.image_url)) {
       skipped += 1;
       console.log(`Skip product ${product.id}: ${product.name}`);
+      continue;
+    }
+
+    const existingAsset = findExistingGeneratedAsset("products", product.slug || product.name);
+    if (existingAsset) {
+      run("UPDATE products SET image_url = ? WHERE id = ?", [existingAsset.publicUrl, product.id]);
+      skipped += 1;
+      console.log(`Reuse product ${product.id}: ${product.name} -> ${existingAsset.publicUrl}`);
       continue;
     }
 

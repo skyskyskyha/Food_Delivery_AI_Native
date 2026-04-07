@@ -1,4 +1,4 @@
-const SEED_VERSION = "v3-marketplace-demo";
+const SEED_VERSION = "v4-marketplace-demo";
 
 function slugify(value) {
   return value
@@ -12,7 +12,7 @@ function toAiImageUrl(prompt, width = 768, height = 512) {
   return `https://image.pollinations.ai/prompt/${encoded}?width=${width}&height=${height}&seed=42&model=flux&nologo=true`;
 }
 
-function createProduct(name, price, description, prompt, tags = []) {
+function createProduct(name, price, description, prompt, tags = [], modifiers = []) {
   return {
     slug: slugify(name),
     name,
@@ -21,6 +21,7 @@ function createProduct(name, price, description, prompt, tags = []) {
     imagePrompt: prompt,
     imageUrl: toAiImageUrl(prompt, 640, 480),
     tags,
+    modifiers,
   };
 }
 
@@ -45,7 +46,39 @@ const shopDefinitions = [
       "hero photo of a modern fried chicken fast food storefront, bright red accents, clean signage, appetizing crispy chicken posters, realistic food delivery app cover image",
     products: buildMenu(
       [
-        createProduct("香辣鸡腿堡", 19.9, "经典辣味鸡腿堡，生菜和沙拉酱平衡口感。", "crispy spicy chicken burger on a tray, realistic fast food product photo"),
+        createProduct(
+          "香辣鸡腿堡",
+          19.9,
+          "经典辣味鸡腿堡，生菜和沙拉酱平衡口感。",
+          "crispy spicy chicken burger on a tray, realistic fast food product photo",
+          [],
+          [
+            {
+              name: "套餐选择",
+              selectionType: "single",
+              required: true,
+              minSelect: 1,
+              maxSelect: 1,
+              options: [
+                { name: "单点", priceDelta: 0, isDefault: true },
+                { name: "配薯条和可乐", priceDelta: 8 },
+                { name: "配鸡米花和可乐", priceDelta: 11 },
+              ],
+            },
+            {
+              name: "加料",
+              selectionType: "multiple",
+              required: false,
+              minSelect: 0,
+              maxSelect: 3,
+              options: [
+                { name: "加芝士", priceDelta: 2 },
+                { name: "加培根", priceDelta: 3 },
+                { name: "加生菜", priceDelta: 1 },
+              ],
+            },
+          ]
+        ),
         createProduct("新奥尔良烤鸡腿堡", 20.9, "微甜微辣，口感更偏烤香。", "grilled chicken burger with glossy bun, realistic takeout food photo"),
         createProduct("原味鸡 2 块", 18.0, "外皮酥脆，肉汁饱满。", "two pieces of fried chicken in a paper bucket, realistic food photo"),
         createProduct("香辣鸡翅 4 只", 16.5, "热辣脆香，适合加餐。", "spicy fried chicken wings close-up, realistic food delivery photo"),
@@ -131,7 +164,40 @@ const shopDefinitions = [
       "street food pancake stall hero image, chinese grain pancake on hot griddle, warm morning market atmosphere, realistic food app cover",
     products: buildMenu(
       [
-        createProduct("经典杂粮煎饼", 9.9, "薄脆、鸡蛋、酱料和平衡葱香。", "classic chinese jianbing folded on paper wrap, realistic street food photo"),
+        createProduct(
+          "经典杂粮煎饼",
+          9.9,
+          "薄脆、鸡蛋、酱料和平衡葱香。",
+          "classic chinese jianbing folded on paper wrap, realistic street food photo",
+          [],
+          [
+            {
+              name: "辣度",
+              selectionType: "single",
+              required: true,
+              minSelect: 1,
+              maxSelect: 1,
+              options: [
+                { name: "不辣", priceDelta: 0, isDefault: true },
+                { name: "微辣", priceDelta: 0 },
+                { name: "中辣", priceDelta: 0 },
+              ],
+            },
+            {
+              name: "加料",
+              selectionType: "multiple",
+              required: false,
+              minSelect: 0,
+              maxSelect: 4,
+              options: [
+                { name: "加蛋", priceDelta: 2 },
+                { name: "加火腿", priceDelta: 3 },
+                { name: "加鸡柳", priceDelta: 4 },
+                { name: "加薄脆", priceDelta: 1 },
+              ],
+            },
+          ]
+        ),
         createProduct("火腿鸡蛋煎饼", 12.9, "火腿增加咸香层次。", "jianbing with ham and egg, realistic breakfast photo"),
         createProduct("培根生菜煎饼", 14.0, "更偏西式口感。", "bacon lettuce chinese pancake wrap, realistic food shot"),
         createProduct("香肠双蛋煎饼", 15.5, "双蛋更满足。", "jianbing with sausage and double egg, realistic breakfast photo"),
@@ -174,8 +240,88 @@ const shopDefinitions = [
       "modern bubble tea cafe storefront, pastel orange and cream palette, stylish takeaway drinks display, realistic delivery app cover image",
     products: buildMenu(
       [
-        createProduct("黑糖波波奶茶", 18.0, "黑糖挂壁和弹牙珍珠。", "brown sugar bubble milk tea in clear cup, realistic drink photography"),
-        createProduct("招牌珍珠奶茶", 16.0, "经典奶香搭配珍珠。", "classic pearl milk tea, realistic cafe drink photo"),
+        createProduct(
+          "黑糖波波奶茶",
+          18.0,
+          "黑糖挂壁和弹牙珍珠。",
+          "brown sugar bubble milk tea in clear cup, realistic drink photography",
+          [],
+          [
+            {
+              name: "温度",
+              selectionType: "single",
+              required: true,
+              minSelect: 1,
+              maxSelect: 1,
+              options: [
+                { name: "热", priceDelta: 0 },
+                { name: "常温", priceDelta: 0 },
+                { name: "少冰", priceDelta: 0, isDefault: true },
+                { name: "正常冰", priceDelta: 0 },
+                { name: "去冰", priceDelta: 0 },
+              ],
+            },
+            {
+              name: "甜度",
+              selectionType: "single",
+              required: true,
+              minSelect: 1,
+              maxSelect: 1,
+              options: [
+                { name: "无糖", priceDelta: 0 },
+                { name: "三分糖", priceDelta: 0 },
+                { name: "五分糖", priceDelta: 0, isDefault: true },
+                { name: "全糖", priceDelta: 0 },
+              ],
+            },
+            {
+              name: "加料",
+              selectionType: "multiple",
+              required: false,
+              minSelect: 0,
+              maxSelect: 4,
+              options: [
+                { name: "珍珠", priceDelta: 1, isDefault: true },
+                { name: "椰果", priceDelta: 1 },
+                { name: "奶盖", priceDelta: 3 },
+                { name: "芋圆", priceDelta: 2 },
+              ],
+            },
+          ]
+        ),
+        createProduct(
+          "招牌珍珠奶茶",
+          16.0,
+          "经典奶香搭配珍珠。",
+          "classic pearl milk tea, realistic cafe drink photo",
+          [],
+          [
+            {
+              name: "温度",
+              selectionType: "single",
+              required: true,
+              minSelect: 1,
+              maxSelect: 1,
+              options: [
+                { name: "热", priceDelta: 0 },
+                { name: "少冰", priceDelta: 0, isDefault: true },
+                { name: "正常冰", priceDelta: 0 },
+              ],
+            },
+            {
+              name: "甜度",
+              selectionType: "single",
+              required: true,
+              minSelect: 1,
+              maxSelect: 1,
+              options: [
+                { name: "三分糖", priceDelta: 0 },
+                { name: "五分糖", priceDelta: 0, isDefault: true },
+                { name: "七分糖", priceDelta: 0 },
+              ],
+            },
+          ]
+        ),
         createProduct("茉莉奶绿", 15.0, "花香清新。", "jasmine milk green tea drink, realistic beverage photo"),
         createProduct("芋泥波波奶茶", 19.0, "绵密芋泥加珍珠。", "taro milk tea with purple yam cream, realistic dessert drink"),
         createProduct("杨枝甘露", 20.0, "芒果、西柚和椰奶结合。", "mango pomelo sago dessert drink, realistic photo"),
@@ -217,7 +363,51 @@ const shopDefinitions = [
       "elegant steakhouse storefront for delivery app cover, warm wood interior, premium grilled steak hero, realistic restaurant photo",
     products: buildMenu(
       [
-        createProduct("西冷牛排", 88.0, "七分熟推荐，搭配黑椒汁。", "sirloin steak plated with grill marks, realistic restaurant photo"),
+        createProduct(
+          "西冷牛排",
+          88.0,
+          "七分熟推荐，搭配黑椒汁。",
+          "sirloin steak plated with grill marks, realistic restaurant photo",
+          [],
+          [
+            {
+              name: "熟度",
+              selectionType: "single",
+              required: true,
+              minSelect: 1,
+              maxSelect: 1,
+              options: [
+                { name: "三分熟", priceDelta: 0 },
+                { name: "五分熟", priceDelta: 0 },
+                { name: "七分熟", priceDelta: 0, isDefault: true },
+                { name: "全熟", priceDelta: 0 },
+              ],
+            },
+            {
+              name: "酱汁",
+              selectionType: "single",
+              required: true,
+              minSelect: 1,
+              maxSelect: 1,
+              options: [
+                { name: "黑椒汁", priceDelta: 0, isDefault: true },
+                { name: "蘑菇汁", priceDelta: 0 },
+                { name: "海盐", priceDelta: 0 },
+              ],
+            },
+            {
+              name: "配菜升级",
+              selectionType: "multiple",
+              required: false,
+              minSelect: 0,
+              maxSelect: 2,
+              options: [
+                { name: "加薯角", priceDelta: 6 },
+                { name: "加凯撒沙拉", priceDelta: 8 },
+              ],
+            },
+          ]
+        ),
         createProduct("菲力牛排", 108.0, "更嫩口，适合清淡口味。", "filet mignon plated elegantly, realistic steakhouse food photo"),
         createProduct("肉眼牛排", 128.0, "脂香更明显。", "ribeye steak with rosemary and butter, realistic food photography"),
         createProduct("战斧猪排", 78.0, "厚切猪排，焦香十足。", "tomahawk pork chop plated, realistic restaurant food"),

@@ -28,6 +28,9 @@ export const api = {
   getShopDetail(shopId, userId = DEMO_USER_ID) {
     return fetchJson(`/user/shops/${shopId}?userId=${userId}`);
   },
+  getUserProduct(productId) {
+    return fetchJson(`/user/products/${productId}`);
+  },
   getUserProfile(userId = DEMO_USER_ID) {
     return fetchJson(`/user/profile/${userId}`);
   },
@@ -64,6 +67,23 @@ export const api = {
   },
   createMerchantProduct(payload) {
     return fetchJson("/merchant/products", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+  },
+  getMerchantProductModifiers(productId) {
+    return fetchJson(`/merchant/products/${productId}/modifiers`);
+  },
+  createModifierGroup(productId, payload) {
+    return fetchJson(`/merchant/products/${productId}/modifier-groups`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+  },
+  createModifierOption(groupId, payload) {
+    return fetchJson(`/merchant/modifier-groups/${groupId}/options`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),

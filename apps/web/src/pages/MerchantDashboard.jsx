@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { MerchantForms } from "../components/MerchantForms";
+import { MerchantModifierManager } from "../components/MerchantModifierManager";
 import { MerchantShopTable } from "../components/MerchantShopTable";
 import { MerchantSummary } from "../components/MerchantSummary";
 import { PromptManifest } from "../components/PromptManifest";
@@ -29,6 +30,7 @@ export function MerchantDashboard() {
   const [shopForm, setShopForm] = useState(initialShopForm);
   const [productForm, setProductForm] = useState(initialProductForm);
   const [busyShopId, setBusyShopId] = useState(null);
+  const [refreshTick, setRefreshTick] = useState(0);
 
   async function loadData() {
     const [shopData, promptData, serviceStatus] = await Promise.all([
@@ -63,6 +65,7 @@ export function MerchantDashboard() {
     });
     setShopForm(initialShopForm);
     await loadData();
+    setRefreshTick((current) => current + 1);
   }
 
   async function handleCreateProduct(event) {
@@ -78,6 +81,7 @@ export function MerchantDashboard() {
     });
     setProductForm(initialProductForm);
     await loadData();
+    setRefreshTick((current) => current + 1);
   }
 
   async function handleGenerateShopImage(shopId) {
@@ -121,6 +125,11 @@ export function MerchantDashboard() {
         onGenerateShopImage={handleGenerateShopImage}
         onGenerateSampleMenuImages={handleGenerateSampleMenuImages}
         busyShopId={busyShopId}
+      />
+      <MerchantModifierManager
+        shops={shops}
+        refreshKey={refreshTick}
+        onDataChanged={() => setRefreshTick((current) => current + 1)}
       />
       <PromptManifest prompts={prompts} />
     </main>

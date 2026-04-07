@@ -44,7 +44,7 @@ function insertSeedData({ run, get, withTransaction }) {
       ).lastInsertRowid;
 
       shopDef.products.forEach((product) => {
-        run(
+        const productId = run(
           `INSERT INTO products (
              shop_id, slug, name, description, price, image_url, image_prompt, tags
            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
@@ -58,7 +58,41 @@ function insertSeedData({ run, get, withTransaction }) {
             product.imagePrompt,
             JSON.stringify(product.tags || []),
           ]
-        );
+        ).lastInsertRowid;
+
+        (product.modifiers || []).forEach((group, groupIndex) => {
+          const groupId = run(
+            `INSERT INTO product_modifier_groups (
+               product_id, name, selection_type, required, min_select, max_select, display_order, is_available
+             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+            [
+              productId,
+              group.name,
+              group.selectionType || "single",
+              group.required ? 1 : 0,
+              Number(group.minSelect || 0),
+              Number(group.maxSelect || 1),
+              groupIndex,
+              1,
+            ]
+          ).lastInsertRowid;
+
+          (group.options || []).forEach((option, optionIndex) => {
+            run(
+              `INSERT INTO product_modifier_options (
+                 group_id, name, price_delta, is_default, display_order, is_available
+               ) VALUES (?, ?, ?, ?, ?, ?)`,
+              [
+                groupId,
+                option.name,
+                Number(option.priceDelta || 0),
+                option.isDefault ? 1 : 0,
+                optionIndex,
+                option.isAvailable === false ? 0 : 1,
+              ]
+            );
+          });
+        });
       });
 
       if (index < 3) {

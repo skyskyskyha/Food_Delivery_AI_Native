@@ -1,13 +1,13 @@
-import { currency } from "../services/api";
+﻿import { currency } from "../services/api";
 import { MenuItemCard } from "./MenuItemCard";
 import { SmartImage } from "./SmartImage";
 
 export function ShopDetail({
   shop,
-  quantities,
   onToggleFavorite,
-  onDecrease,
-  onIncrease,
+  quantities,
+  onCustomize,
+  onQuickAdd,
 }) {
   if (!shop) {
     return (
@@ -56,8 +56,8 @@ export function ShopDetail({
             key={product.id}
             product={product}
             quantity={quantities[product.id]}
-            onDecrease={onDecrease}
-            onIncrease={onIncrease}
+            onCustomize={onCustomize}
+            onQuickAdd={onQuickAdd}
           />
         ))}
       </div>

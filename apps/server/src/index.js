@@ -73,6 +73,104 @@ function buildProduct(product) {
   };
 }
 
+function getModifierGroupsForProduct(productId) {
+  const groups = query(
+    `SELECT id, product_id, name, selection_type, required, min_select, max_select, display_order, is_available
+     FROM product_modifier_groups
+     WHERE product_id = ? AND is_available = 1
+     ORDER BY display_order ASC, id ASC`,
+    [productId]
+  );
+
+  return groups.map((group) => ({
+    id: toNumber(group.id),
+    productId: toNumber(group.product_id),
+    name: group.name,
+    selectionType: group.selection_type,
+    required: toNumber(group.required) === 1,
+    minSelect: toNumber(group.min_select),
+    maxSelect: toNumber(group.max_select),
+    displayOrder: toNumber(group.display_order),
+    isAvailable: toNumber(group.is_available) === 1,
+    options: query(
+      `SELECT id, group_id, name, price_delta, is_default, display_order, is_available
+       FROM product_modifier_options
+       WHERE group_id = ? AND is_available = 1
+       ORDER BY display_order ASC, id ASC`,
+      [group.id]
+    ).map((option) => ({
+      id: toNumber(option.id),
+      groupId: toNumber(option.group_id),
+      name: option.name,
+      priceDelta: toNumber(option.price_delta),
+      isDefault: toNumber(option.is_default) === 1,
+      displayOrder: toNumber(option.display_order),
+      isAvailable: toNumber(option.is_available) === 1,
+    })),
+  }));
+}
+
+function resolveSelectionsForProduct(productId, selectedOptions = []) {
+  const groups = getModifierGroupsForProduct(productId);
+  const normalizedSelectedOptionIds = (selectedOptions || [])
+    .map((item) => Number(item.optionId || item))
+    .filter(Boolean);
+  const selectedOptionIds = new Set(normalizedSelectedOptionIds);
+  const knownOptionIds = new Set(
+    groups.flatMap((group) => group.options.map((option) => option.id))
+  );
+
+  normalizedSelectedOptionIds.forEach((optionId) => {
+    if (!knownOptionIds.has(optionId)) {
+      throw new Error(`Invalid modifier option: ${optionId}`);
+    }
+  });
+
+  const resolvedSelections = [];
+  let modifierTotal = 0;
+
+  groups.forEach((group) => {
+    const selectedInGroup = group.options.filter((option) => selectedOptionIds.has(option.id));
+    const effectiveOptions =
+      selectedInGroup.length > 0
+        ? selectedInGroup
+        : group.options.filter((option) => option.isDefault);
+
+    if (group.selectionType === "single" && effectiveOptions.length > 1) {
+      throw new Error(`Group "${group.name}" only allows one option`);
+    }
+
+    if (group.required && effectiveOptions.length === 0) {
+      throw new Error(`Group "${group.name}" requires a selection`);
+    }
+
+    if (effectiveOptions.length < group.minSelect) {
+      throw new Error(`Group "${group.name}" requires at least ${group.minSelect} selections`);
+    }
+
+    if (effectiveOptions.length > group.maxSelect) {
+      throw new Error(`Group "${group.name}" allows at most ${group.maxSelect} selections`);
+    }
+
+    effectiveOptions.forEach((option) => {
+      modifierTotal += option.priceDelta;
+      resolvedSelections.push({
+        groupId: group.id,
+        optionId: option.id,
+        groupName: group.name,
+        optionName: option.name,
+        priceDelta: option.priceDelta,
+      });
+    });
+  });
+
+  return {
+    groups,
+    selections: resolvedSelections,
+    modifierTotal: Number(modifierTotal.toFixed(2)),
+  };
+}
+
 app.get("/api/health", (_req, res) => {
   res.json({ ok: true, message: "Food delivery API is running." });
 });
@@ -153,7 +251,10 @@ app.get("/api/user/shops/:id", (req, res) => {
      WHERE shop_id = ?
      ORDER BY price ASC, id ASC`,
     [req.params.id]
-  ).map(buildProduct);
+  ).map((product) => ({
+    ...buildProduct(product),
+    modifierGroups: getModifierGroupsForProduct(product.id),
+  }));
 
   return res.json({
     ...buildShopSummary(shop, userId),
@@ -193,6 +294,24 @@ app.get("/api/user/profile/:userId", (req, res) => {
     avatarUrl: user.avatar_url,
     walletBalance: toNumber(user.wallet_balance),
     favorites,
+  });
+});
+
+app.get("/api/user/products/:productId", (req, res) => {
+  const product = get(
+    `SELECT id, shop_id, slug, name, description, price, image_url, image_prompt, tags, is_available
+     FROM products
+     WHERE id = ?`,
+    [req.params.productId]
+  );
+
+  if (!product) {
+    return res.status(404).json({ message: "Product not found" });
+  }
+
+  res.json({
+    ...buildProduct(product),
+    modifierGroups: getModifierGroupsForProduct(product.id),
   });
 });
 
@@ -277,13 +396,17 @@ app.post("/api/user/orders/simulate", (req, res, next) => {
 
       const quantity = Number(item.quantity || 1);
       const price = toNumber(product.price);
+      const modifierResolution = resolveSelectionsForProduct(product.id, item.selectedOptions || []);
+      const configuredUnitPrice = Number((price + modifierResolution.modifierTotal).toFixed(2));
 
       return {
         productId: toNumber(product.id),
         name: product.name,
-        unitPrice: price,
+        unitPrice: configuredUnitPrice,
+        basePrice: price,
         quantity,
-        subtotal: Number((price * quantity).toFixed(2)),
+        selectedOptions: modifierResolution.selections,
+        subtotal: Number((configuredUnitPrice * quantity).toFixed(2)),
       };
     });
 
@@ -297,19 +420,58 @@ app.post("/api/user/orders/simulate", (req, res, next) => {
       });
     }
 
+    const user = get("SELECT id, name, wallet_balance FROM users WHERE id = ?", [userId]);
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    const walletBalance = toNumber(user.wallet_balance);
+    if (walletBalance < totalAmount) {
+      return res.status(400).json({
+        message: `Insufficient wallet balance. Current balance is ${walletBalance.toFixed(2)}`,
+      });
+    }
+
     const result = withTransaction(() => {
       const order = run(
-        "INSERT INTO orders (user_id, shop_id, status, total_amount) VALUES (?, ?, 'SIMULATED', ?)",
+        "INSERT INTO orders (user_id, shop_id, status, total_amount) VALUES (?, ?, 'PLACED', ?)",
         [userId, shopId, totalAmount]
       );
 
       normalizedItems.forEach((item) => {
-        run(
+        const orderItemId = run(
           `INSERT INTO order_items (order_id, product_id, quantity, unit_price, subtotal)
            VALUES (?, ?, ?, ?, ?)`,
           [order.lastInsertRowid, item.productId, item.quantity, item.unitPrice, item.subtotal]
-        );
+        ).lastInsertRowid;
+
+        item.selectedOptions.forEach((selection) => {
+          run(
+            `INSERT INTO order_item_modifier_selections (
+               order_item_id, modifier_group_id, modifier_option_id, modifier_group_name, modifier_option_name, price_delta
+             ) VALUES (?, ?, ?, ?, ?, ?)`,
+            [
+              orderItemId,
+              selection.groupId,
+              selection.optionId,
+              selection.groupName,
+              selection.optionName,
+              selection.priceDelta,
+            ]
+          );
+        });
       });
+
+      run("UPDATE users SET wallet_balance = wallet_balance - ? WHERE id = ?", [
+        totalAmount,
+        userId,
+      ]);
+      run(
+        "INSERT INTO wallet_transactions (user_id, type, amount, note) VALUES (?, 'ORDER', ?, ?)",
+        [userId, -totalAmount, `Order #${order.lastInsertRowid} at ${shop.name}`]
+      );
+
+      const updatedUser = get("SELECT wallet_balance FROM users WHERE id = ?", [userId]);
 
       return {
         orderId: order.lastInsertRowid,
@@ -318,7 +480,8 @@ app.post("/api/user/orders/simulate", (req, res, next) => {
         itemsTotal: Number(itemsTotal.toFixed(2)),
         deliveryFee,
         totalAmount,
-        status: "SIMULATED",
+        status: "PLACED",
+        walletBalance: toNumber(updatedUser.wallet_balance),
       };
     });
 
@@ -359,6 +522,24 @@ app.get("/api/merchant/shops", (_req, res) => {
   });
 
   res.json({ shops });
+});
+
+app.get("/api/merchant/products/:productId/modifiers", (req, res) => {
+  const product = get(
+    `SELECT id, shop_id, slug, name, description, price, image_url, image_prompt, tags, is_available
+     FROM products
+     WHERE id = ?`,
+    [req.params.productId]
+  );
+
+  if (!product) {
+    return res.status(404).json({ message: "Product not found" });
+  }
+
+  res.json({
+    product: buildProduct(product),
+    modifierGroups: getModifierGroupsForProduct(product.id),
+  });
 });
 
 app.get("/api/merchant/image-service/status", (_req, res) => {
@@ -485,6 +666,119 @@ app.post("/api/merchant/products", (req, res) => {
   );
 
   return res.status(201).json(buildProduct(product));
+});
+
+app.post("/api/merchant/products/:productId/modifier-groups", (req, res) => {
+  const {
+    name,
+    selectionType = "single",
+    required = false,
+    minSelect = 0,
+    maxSelect = selectionType === "single" ? 1 : 99,
+    displayOrder = 0,
+  } = req.body;
+
+  const product = get("SELECT id FROM products WHERE id = ?", [req.params.productId]);
+  if (!product) {
+    return res.status(404).json({ message: "Product not found" });
+  }
+
+  if (!name) {
+    return res.status(400).json({ message: "name is required" });
+  }
+
+  const groupId = run(
+    `INSERT INTO product_modifier_groups (
+       product_id, name, selection_type, required, min_select, max_select, display_order, is_available
+     ) VALUES (?, ?, ?, ?, ?, ?, ?, 1)`,
+    [
+      req.params.productId,
+      name,
+      selectionType,
+      required ? 1 : 0,
+      Number(minSelect),
+      Number(maxSelect),
+      Number(displayOrder),
+    ]
+  ).lastInsertRowid;
+
+  const created = get(
+    `SELECT id, product_id, name, selection_type, required, min_select, max_select, display_order, is_available
+     FROM product_modifier_groups
+     WHERE id = ?`,
+    [groupId]
+  );
+
+  res.status(201).json({
+    id: toNumber(created.id),
+    productId: toNumber(created.product_id),
+    name: created.name,
+    selectionType: created.selection_type,
+    required: toNumber(created.required) === 1,
+    minSelect: toNumber(created.min_select),
+    maxSelect: toNumber(created.max_select),
+    displayOrder: toNumber(created.display_order),
+    isAvailable: toNumber(created.is_available) === 1,
+    options: [],
+  });
+});
+
+app.post("/api/merchant/modifier-groups/:groupId/options", (req, res) => {
+  const {
+    name,
+    priceDelta = 0,
+    isDefault = false,
+    displayOrder = 0,
+  } = req.body;
+
+  const group = get(
+    `SELECT id, selection_type
+     FROM product_modifier_groups
+     WHERE id = ?`,
+    [req.params.groupId]
+  );
+
+  if (!group) {
+    return res.status(404).json({ message: "Modifier group not found" });
+  }
+
+  if (!name) {
+    return res.status(400).json({ message: "name is required" });
+  }
+
+  if (isDefault && group.selection_type === "single") {
+    run("UPDATE product_modifier_options SET is_default = 0 WHERE group_id = ?", [req.params.groupId]);
+  }
+
+  const optionId = run(
+    `INSERT INTO product_modifier_options (
+       group_id, name, price_delta, is_default, display_order, is_available
+     ) VALUES (?, ?, ?, ?, ?, 1)`,
+    [
+      req.params.groupId,
+      name,
+      Number(priceDelta),
+      isDefault ? 1 : 0,
+      Number(displayOrder),
+    ]
+  ).lastInsertRowid;
+
+  const created = get(
+    `SELECT id, group_id, name, price_delta, is_default, display_order, is_available
+     FROM product_modifier_options
+     WHERE id = ?`,
+    [optionId]
+  );
+
+  res.status(201).json({
+    id: toNumber(created.id),
+    groupId: toNumber(created.group_id),
+    name: created.name,
+    priceDelta: toNumber(created.price_delta),
+    isDefault: toNumber(created.is_default) === 1,
+    displayOrder: toNumber(created.display_order),
+    isAvailable: toNumber(created.is_available) === 1,
+  });
 });
 
 app.post("/api/merchant/shops/:shopId/generate-image", async (req, res, next) => {

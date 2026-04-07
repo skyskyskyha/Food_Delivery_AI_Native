@@ -29,6 +29,31 @@ function hasGeneratedAsset(publicUrl) {
   return Boolean(absolutePath && fs.existsSync(absolutePath));
 }
 
+function findExistingGeneratedAsset(folder, fileStem) {
+  const safeStem = slugify(fileStem || "");
+  if (!safeStem) {
+    return null;
+  }
+
+  const dirPath = path.join(GENERATED_ROOT, folder);
+  if (!fs.existsSync(dirPath)) {
+    return null;
+  }
+
+  const match = fs
+    .readdirSync(dirPath)
+    .find((fileName) => fileName.startsWith(`${safeStem}-`) && fileName.endsWith(".png"));
+
+  if (!match) {
+    return null;
+  }
+
+  return {
+    absolutePath: path.join(dirPath, match),
+    publicUrl: `/generated/${folder}/${match}`,
+  };
+}
+
 function getClient() {
   if (!isConfigured()) {
     throw new Error("OPENAI_API_KEY is not configured");
@@ -74,6 +99,7 @@ async function generateImageAsset({
 }
 
 module.exports = {
+  findExistingGeneratedAsset,
   generateImageAsset,
   hasGeneratedAsset,
   isConfigured,
