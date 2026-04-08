@@ -802,6 +802,101 @@ textarea {
   resize: vertical;
 }
 
+.auth-panel {
+  margin-bottom: 20px;
+}
+
+.auth-screen-panel {
+  width: min(720px, 100%);
+  margin: 0 auto 24px;
+}
+
+.auth-screen-card {
+  padding: 28px 32px;
+  border-radius: 24px;
+  background: linear-gradient(135deg, #fff8f1, #fffdf9);
+  border: 1px solid rgba(216, 96, 52, 0.14);
+}
+
+.auth-screen-card h3 {
+  margin: 0 0 8px;
+}
+
+.auth-screen-card p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.auth-account-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #fff4ea, #fffdfa);
+  border: 1px solid rgba(216, 96, 52, 0.16);
+}
+
+.auth-account-card p {
+  margin: 6px 0 0;
+  color: var(--muted);
+}
+
+.auth-mode-row {
+  margin-bottom: 16px;
+}
+
+.auth-form {
+  display: grid;
+  gap: 14px;
+}
+
+.form-label {
+  display: grid;
+  gap: 8px;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.captcha-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.password-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+}
+
+.password-toggle {
+  min-width: 74px;
+  white-space: nowrap;
+}
+
+.captcha-box {
+  min-width: 140px;
+  min-height: 44px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(216, 96, 52, 0.16);
+  background: #fff7ef;
+}
+
+.brand-entry-status {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0 16px;
+}
+
+.brand-entry-status span {
+  color: var(--muted);
+}
+
 @media (max-width: 1240px) {
   .layout,
   .merchant-form-grid,

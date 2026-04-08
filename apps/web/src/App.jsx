@@ -1,33 +1,80 @@
 import { useEffect, useState } from "react";
 import { AppHeader } from "./components/AppHeader";
+import { AuthPanel } from "./components/AuthPanel";
 import { MerchantDashboard } from "./pages/MerchantDashboard";
 import { UserHome } from "./pages/UserHome";
-
-function getInitialView() {
-  return window.location.hash === "#merchant" ? "merchant" : "user";
-}
+import { api, setStoredAuthToken } from "./services/api";
 
 export default function App() {
-  const [view, setView] = useState(getInitialView);
+  const [authLoading, setAuthLoading] = useState(true);
+  const [account, setAccount] = useState(null);
 
   useEffect(() => {
-    function onHashChange() {
-      setView(getInitialView());
-    }
-
-    window.addEventListener("hashchange", onHashChange);
-    return () => window.removeEventListener("hashchange", onHashChange);
+    api
+      .getCurrentAccount()
+      .then((data) => {
+        setAccount(data.account || null);
+      })
+      .catch(() => {
+        setStoredAuthToken("");
+        setAccount(null);
+      })
+      .finally(() => {
+        setAuthLoading(false);
+      });
   }, []);
 
-  function handleViewChange(nextView) {
-    window.location.hash = nextView === "merchant" ? "merchant" : "";
-    setView(nextView);
+  function handleAccountChange(nextAccount) {
+    setAccount(nextAccount);
+    if (nextAccount?.role === "merchant") {
+      window.location.hash = "merchant";
+      return;
+    }
+
+    window.location.hash = "";
+  }
+
+  async function handleLogout() {
+    try {
+      await api.logout();
+    } catch (_error) {
+      // Ignore logout errors while cleaning up local auth state.
+    }
+    setStoredAuthToken("");
+    handleAccountChange(null);
+  }
+
+  const view = account?.role === "merchant" ? "merchant" : "user";
+
+  if (authLoading) {
+    return (
+      <div className="app-shell">
+        <AppHeader view="user" authenticated={false} />
+        <section className="panel auth-screen-panel">
+          <div className="auth-screen-card">
+            <h3>正在检查登录状态</h3>
+            <p>如果本地 30 天 session 仍然有效，系统会自动恢复到对应的用户端或商家端。</p>
+          </div>
+        </section>
+      </div>
+    );
+  }
+
+  if (!account) {
+    return (
+      <div className="app-shell">
+        <AppHeader view="user" authenticated={false} />
+        <section className="auth-screen-panel">
+          <AuthPanel account={null} onAccountChange={handleAccountChange} />
+        </section>
+      </div>
+    );
   }
 
   return (
     <div className="app-shell">
-      <AppHeader view={view} onViewChange={handleViewChange} />
-      {view === "merchant" ? <MerchantDashboard /> : <UserHome />}
+      <AppHeader view={view} authenticated account={account} onLogout={handleLogout} />
+      {view === "merchant" ? <MerchantDashboard account={account} /> : <UserHome />}
     </div>
   );
 }

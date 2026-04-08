@@ -1,4 +1,5 @@
 ﻿export function MerchantForms({
+  account,
   selectedShop,
   shopForm,
   onShopFormChange,
@@ -12,15 +13,9 @@
       <section className="panel">
         <div className="panel-title">
           <h3>新建店铺</h3>
-          <span>商家后台</span>
+          <span>{account?.profile?.displayName || account?.username || "当前商家"} 名下创建新店铺</span>
         </div>
         <form className="form" onSubmit={onCreateShop}>
-          <input
-            value={shopForm.merchantName}
-            onChange={(event) => onShopFormChange("merchantName", event.target.value)}
-            placeholder="商家名称"
-            required
-          />
           <input
             value={shopForm.name}
             onChange={(event) => onShopFormChange("name", event.target.value)}

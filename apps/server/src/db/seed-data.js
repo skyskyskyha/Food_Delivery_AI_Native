@@ -1,15 +1,12 @@
-const SEED_VERSION = "v5-marketplace-tagged-demo";
+const crypto = require("crypto");
+
+const SEED_VERSION = "v7-local-image-only";
 
 function slugify(value) {
   return value
     .toLowerCase()
     .replace(/[^a-z0-9\u4e00-\u9fa5]+/g, "-")
     .replace(/^-+|-+$/g, "");
-}
-
-function toAiImageUrl(prompt, width = 768, height = 512) {
-  const encoded = encodeURIComponent(prompt);
-  return `https://image.pollinations.ai/prompt/${encoded}?width=${width}&height=${height}&seed=42&model=flux&nologo=true`;
 }
 
 function createProduct(name, price, description, prompt, tags = [], modifiers = []) {
@@ -19,7 +16,7 @@ function createProduct(name, price, description, prompt, tags = [], modifiers = 
     price,
     description,
     imagePrompt: prompt,
-    imageUrl: toAiImageUrl(prompt, 640, 480),
+    imageUrl: "",
     tags,
     modifiers,
   };
@@ -719,11 +716,45 @@ const demoUsers = [
   },
 ];
 
+function hashSeedPassword(password) {
+  return crypto.createHash("sha256").update(password).digest("hex");
+}
+
+const customerSeedAccounts = [
+  {
+    username: "user_demo",
+    email: "demo@local.app",
+    password: "demo123456",
+    role: "customer",
+    status: "ACTIVE",
+  },
+];
+
+const merchantSeedAccounts = shopDefinitions.map((shop) => ({
+  username: `merchant_${shop.slug.replace(/-/g, "_")}`,
+  email: `${shop.slug}@merchant.local`,
+  password: "merchant123456",
+  role: "merchant",
+  status: "ACTIVE",
+  shopSlug: shop.slug,
+}));
+
+const seedAccounts = [
+  ...customerSeedAccounts.map((account) => ({
+    ...account,
+    passwordHash: hashSeedPassword(account.password),
+  })),
+  ...merchantSeedAccounts.map((account) => ({
+    ...account,
+    passwordHash: hashSeedPassword(account.password),
+  })),
+];
+
 module.exports = {
   SEED_VERSION,
   demoUsers,
+  seedAccounts,
   shopDefinitions,
   slugify,
-  toAiImageUrl,
   normalizeProductTags,
 };

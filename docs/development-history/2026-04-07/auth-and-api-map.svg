@@ -1,0 +1,45 @@
+﻿<svg width="1600" height="980" viewBox="0 0 1600 980" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1600" height="980" rx="32" fill="#FBF7F1"/>
+  <text x="60" y="86" fill="#231913" font-size="46" font-weight="700" font-family="Arial, Noto Sans SC, sans-serif">Auth and API Map</text>
+  <text x="60" y="124" fill="#7D6B5D" font-size="24" font-family="Arial, Noto Sans SC, sans-serif">2026-04-07 新增与重构后的认证链路、角色边界与 API 入口</text>
+
+  <rect x="60" y="180" width="430" height="260" rx="28" fill="#FFFDF8" stroke="#E5D7CA"/>
+  <text x="90" y="226" fill="#D86034" font-size="30" font-weight="700" font-family="Arial, Noto Sans SC, sans-serif">/api/auth</text>
+  <text x="90" y="272" fill="#231913" font-size="22" font-family="Arial, Noto Sans SC, sans-serif">GET /captcha</text>
+  <text x="90" y="306" fill="#231913" font-size="22" font-family="Arial, Noto Sans SC, sans-serif">GET /test-accounts</text>
+  <text x="90" y="340" fill="#231913" font-size="22" font-family="Arial, Noto Sans SC, sans-serif">POST /register</text>
+  <text x="90" y="374" fill="#231913" font-size="22" font-family="Arial, Noto Sans SC, sans-serif">POST /login</text>
+  <text x="90" y="408" fill="#231913" font-size="22" font-family="Arial, Noto Sans SC, sans-serif">GET /me</text>
+  <text x="90" y="442" fill="#231913" font-size="22" font-family="Arial, Noto Sans SC, sans-serif">POST /logout</text>
+
+  <rect x="585" y="180" width="430" height="320" rx="28" fill="#FFFDF8" stroke="#E5D7CA"/>
+  <text x="615" y="226" fill="#D86034" font-size="30" font-weight="700" font-family="Arial, Noto Sans SC, sans-serif">/api/user</text>
+  <text x="615" y="272" fill="#231913" font-size="22" font-family="Arial, Noto Sans SC, sans-serif">GET /shops</text>
+  <text x="615" y="306" fill="#231913" font-size="22" font-family="Arial, Noto Sans SC, sans-serif">GET /shops/:shopId</text>
+  <text x="615" y="340" fill="#231913" font-size="22" font-family="Arial, Noto Sans SC, sans-serif">GET /products/:productId</text>
+  <text x="615" y="374" fill="#231913" font-size="22" font-family="Arial, Noto Sans SC, sans-serif">GET /me/profile</text>
+  <text x="615" y="408" fill="#231913" font-size="22" font-family="Arial, Noto Sans SC, sans-serif">GET /me/cart</text>
+  <text x="615" y="442" fill="#231913" font-size="22" font-family="Arial, Noto Sans SC, sans-serif">PUT /me/cart</text>
+  <text x="615" y="476" fill="#231913" font-size="22" font-family="Arial, Noto Sans SC, sans-serif">GET /me/orders</text>
+
+  <rect x="1110" y="180" width="430" height="360" rx="28" fill="#FFFDF8" stroke="#E5D7CA"/>
+  <text x="1140" y="226" fill="#D86034" font-size="30" font-weight="700" font-family="Arial, Noto Sans SC, sans-serif">/api/merchant</text>
+  <text x="1140" y="272" fill="#231913" font-size="22" font-family="Arial, Noto Sans SC, sans-serif">GET /shops</text>
+  <text x="1140" y="306" fill="#231913" font-size="22" font-family="Arial, Noto Sans SC, sans-serif">GET /shops/:shopId</text>
+  <text x="1140" y="340" fill="#231913" font-size="22" font-family="Arial, Noto Sans SC, sans-serif">POST /shops</text>
+  <text x="1140" y="374" fill="#231913" font-size="22" font-family="Arial, Noto Sans SC, sans-serif">POST /products</text>
+  <text x="1140" y="408" fill="#231913" font-size="22" font-family="Arial, Noto Sans SC, sans-serif">PATCH /products/:productId</text>
+  <text x="1140" y="442" fill="#231913" font-size="22" font-family="Arial, Noto Sans SC, sans-serif">GET /products/:productId/modifiers</text>
+  <text x="1140" y="476" fill="#231913" font-size="22" font-family="Arial, Noto Sans SC, sans-serif">POST /products/:productId/modifier-groups</text>
+  <text x="1140" y="510" fill="#231913" font-size="22" font-family="Arial, Noto Sans SC, sans-serif">POST /modifier-groups/:groupId/options</text>
+
+  <rect x="180" y="620" width="1240" height="220" rx="30" fill="#FFFFFF" stroke="#E2D1C1" stroke-width="2"/>
+  <text x="220" y="668" fill="#D86034" font-size="32" font-weight="700" font-family="Arial, Noto Sans SC, sans-serif">角色与访问规则</text>
+  <text x="220" y="712" fill="#231913" font-size="23" font-family="Arial, Noto Sans SC, sans-serif">未登录：只能访问认证页，不渲染用户端或商家端业务 UI</text>
+  <text x="220" y="748" fill="#231913" font-size="23" font-family="Arial, Noto Sans SC, sans-serif">customer：只能访问 /api/user/*，所有数据从当前 account -> user profile 映射</text>
+  <text x="220" y="784" fill="#231913" font-size="23" font-family="Arial, Noto Sans SC, sans-serif">merchant：只能访问 /api/merchant/*，所有数据从当前 account -> merchant -> shops 映射</text>
+
+  <path d="M490 310L585 310" stroke="#D86034" stroke-width="8" stroke-linecap="round"/>
+  <path d="M1015 330L1110 330" stroke="#D86034" stroke-width="8" stroke-linecap="round"/>
+  <path d="M800 540L800 620" stroke="#D86034" stroke-width="8" stroke-linecap="round"/>
+</svg>

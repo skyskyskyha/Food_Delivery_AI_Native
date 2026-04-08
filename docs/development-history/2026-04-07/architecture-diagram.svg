@@ -1,46 +1,55 @@
-﻿<svg width="1400" height="940" viewBox="0 0 1400 940" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <rect width="1400" height="940" rx="32" fill="#FCF8F2"/>
-  <text x="60" y="88" fill="#231913" font-size="44" font-weight="700" font-family="Arial, Noto Sans SC, sans-serif">Architecture Diagram</text>
-  <text x="60" y="126" fill="#7D6B5D" font-size="22" font-family="Arial, Noto Sans SC, sans-serif">今天的重点是把“状态分散”收敛成“上下文明确”的双端结构</text>
+﻿<svg width="1600" height="980" viewBox="0 0 1600 980" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1600" height="980" rx="32" fill="#FCF8F2"/>
+  <text x="60" y="88" fill="#231913" font-size="46" font-weight="700" font-family="Arial, Noto Sans SC, sans-serif">Architecture Diagram Refresh</text>
+  <text x="60" y="126" fill="#7D6B5D" font-size="24" font-family="Arial, Noto Sans SC, sans-serif">今天的核心变化：按身份分界，而不是按前端传入 ID 分界</text>
 
-  <rect x="70" y="180" width="500" height="310" rx="28" fill="#FFFDF8" stroke="#E5D7CA"/>
-  <text x="100" y="226" fill="#D86034" font-size="30" font-weight="700" font-family="Arial, Noto Sans SC, sans-serif">MerchantDashboard</text>
-  <text x="100" y="266" fill="#231913" font-size="22" font-family="Arial, Noto Sans SC, sans-serif">全局状态：</text>
-  <text x="124" y="300" fill="#231913" font-size="21" font-family="Arial, Noto Sans SC, sans-serif">selectedShopId</text>
-  <text x="124" y="332" fill="#231913" font-size="21" font-family="Arial, Noto Sans SC, sans-serif">selectedShopDetail</text>
-  <text x="124" y="364" fill="#231913" font-size="21" font-family="Arial, Noto Sans SC, sans-serif">prompts / imageServiceStatus</text>
-  <text x="124" y="396" fill="#231913" font-size="21" font-family="Arial, Noto Sans SC, sans-serif">shopForm / productForm</text>
-  <text x="100" y="446" fill="#231913" font-size="22" font-family="Arial, Noto Sans SC, sans-serif">统一传入：</text>
-  <text x="124" y="478" fill="#231913" font-size="21" font-family="Arial, Noto Sans SC, sans-serif">MerchantForms / MerchantSummary / MerchantShopTable</text>
+  <rect x="70" y="180" width="460" height="300" rx="28" fill="#FFFDF8" stroke="#E5D7CA"/>
+  <text x="100" y="226" fill="#D86034" font-size="30" font-weight="700" font-family="Arial, Noto Sans SC, sans-serif">App.jsx</text>
+  <text x="100" y="268" fill="#231913" font-size="22" font-family="Arial, Noto Sans SC, sans-serif">状态：</text>
+  <text x="126" y="304" fill="#231913" font-size="21" font-family="Arial, Noto Sans SC, sans-serif">authLoading</text>
+  <text x="126" y="336" fill="#231913" font-size="21" font-family="Arial, Noto Sans SC, sans-serif">account</text>
+  <text x="126" y="368" fill="#231913" font-size="21" font-family="Arial, Noto Sans SC, sans-serif">view = customer ? user : merchant</text>
+  <text x="100" y="420" fill="#231913" font-size="22" font-family="Arial, Noto Sans SC, sans-serif">渲染策略：</text>
+  <text x="126" y="454" fill="#231913" font-size="21" font-family="Arial, Noto Sans SC, sans-serif">未登录 -> AuthPanel</text>
+  <text x="126" y="486" fill="#231913" font-size="21" font-family="Arial, Noto Sans SC, sans-serif">merchant -> MerchantDashboard</text>
+  <text x="126" y="518" fill="#231913" font-size="21" font-family="Arial, Noto Sans SC, sans-serif">customer -> UserHome</text>
 
-  <rect x="620" y="180" width="700" height="310" rx="28" fill="#FFFDF8" stroke="#E5D7CA"/>
-  <text x="650" y="226" fill="#D86034" font-size="30" font-weight="700" font-family="Arial, Noto Sans SC, sans-serif">MerchantModifierManager</text>
-  <text x="650" y="266" fill="#231913" font-size="22" font-family="Arial, Noto Sans SC, sans-serif">当前职责：</text>
-  <text x="674" y="300" fill="#231913" font-size="21" font-family="Arial, Noto Sans SC, sans-serif">- 当前商品选择</text>
-  <text x="674" y="332" fill="#231913" font-size="21" font-family="Arial, Noto Sans SC, sans-serif">- 店内已有标签聚合</text>
-  <text x="674" y="364" fill="#231913" font-size="21" font-family="Arial, Noto Sans SC, sans-serif">- 现有标签下拉选择 / 新建标签</text>
-  <text x="674" y="396" fill="#231913" font-size="21" font-family="Arial, Noto Sans SC, sans-serif">- 规格组新增 / 删除</text>
-  <text x="674" y="428" fill="#231913" font-size="21" font-family="Arial, Noto Sans SC, sans-serif">- 规格选项新增 / 删除</text>
+  <rect x="590" y="180" width="420" height="300" rx="28" fill="#FFFDF8" stroke="#E5D7CA"/>
+  <text x="620" y="226" fill="#D86034" font-size="30" font-weight="700" font-family="Arial, Noto Sans SC, sans-serif">UserHome</text>
+  <text x="620" y="268" fill="#231913" font-size="22" font-family="Arial, Noto Sans SC, sans-serif">数据来源：</text>
+  <text x="646" y="304" fill="#231913" font-size="21" font-family="Arial, Noto Sans SC, sans-serif">/api/user/me/profile</text>
+  <text x="646" y="336" fill="#231913" font-size="21" font-family="Arial, Noto Sans SC, sans-serif">/api/user/me/cart</text>
+  <text x="646" y="368" fill="#231913" font-size="21" font-family="Arial, Noto Sans SC, sans-serif">/api/user/me/orders</text>
+  <text x="646" y="400" fill="#231913" font-size="21" font-family="Arial, Noto Sans SC, sans-serif">/api/user/shops</text>
+  <text x="620" y="452" fill="#231913" font-size="22" font-family="Arial, Noto Sans SC, sans-serif">特点：</text>
+  <text x="646" y="486" fill="#231913" font-size="21" font-family="Arial, Noto Sans SC, sans-serif">完全不再依赖 DEMO_USER_ID</text>
 
-  <rect x="70" y="560" width="580" height="300" rx="28" fill="#FFFDF8" stroke="#E5D7CA"/>
-  <text x="100" y="606" fill="#D86034" font-size="30" font-weight="700" font-family="Arial, Noto Sans SC, sans-serif">UserHome</text>
-  <text x="100" y="646" fill="#231913" font-size="22" font-family="Arial, Noto Sans SC, sans-serif">全局状态：</text>
-  <text x="124" y="680" fill="#231913" font-size="21" font-family="Arial, Noto Sans SC, sans-serif">shops / selectedShopId / selectedShop</text>
-  <text x="124" y="712" fill="#231913" font-size="21" font-family="Arial, Noto Sans SC, sans-serif">cart（按 shopId 分桶）</text>
-  <text x="124" y="744" fill="#231913" font-size="21" font-family="Arial, Noto Sans SC, sans-serif">orderHistory / rechargeFeedback / orderError</text>
-  <text x="124" y="776" fill="#231913" font-size="21" font-family="Arial, Noto Sans SC, sans-serif">customizingProduct</text>
+  <rect x="1070" y="180" width="460" height="300" rx="28" fill="#FFFDF8" stroke="#E5D7CA"/>
+  <text x="1100" y="226" fill="#D86034" font-size="30" font-weight="700" font-family="Arial, Noto Sans SC, sans-serif">MerchantDashboard</text>
+  <text x="1100" y="268" fill="#231913" font-size="22" font-family="Arial, Noto Sans SC, sans-serif">数据来源：</text>
+  <text x="1126" y="304" fill="#231913" font-size="21" font-family="Arial, Noto Sans SC, sans-serif">/api/merchant/shops</text>
+  <text x="1126" y="336" fill="#231913" font-size="21" font-family="Arial, Noto Sans SC, sans-serif">/api/merchant/shops/:shopId</text>
+  <text x="1126" y="368" fill="#231913" font-size="21" font-family="Arial, Noto Sans SC, sans-serif">/api/merchant/products/:id/modifiers</text>
+  <text x="1126" y="400" fill="#231913" font-size="21" font-family="Arial, Noto Sans SC, sans-serif">/api/merchant/prompts</text>
+  <text x="1100" y="452" fill="#231913" font-size="22" font-family="Arial, Noto Sans SC, sans-serif">特点：</text>
+  <text x="1126" y="486" fill="#231913" font-size="21" font-family="Arial, Noto Sans SC, sans-serif">只返回当前登录商家名下数据</text>
 
-  <rect x="710" y="560" width="610" height="300" rx="28" fill="#FFFDF8" stroke="#E5D7CA"/>
-  <text x="740" y="606" fill="#D86034" font-size="30" font-weight="700" font-family="Arial, Noto Sans SC, sans-serif">CartPanel</text>
-  <text x="740" y="646" fill="#231913" font-size="22" font-family="Arial, Noto Sans SC, sans-serif">常驻区域：</text>
-  <text x="764" y="680" fill="#231913" font-size="21" font-family="Arial, Noto Sans SC, sans-serif">- 用户信息</text>
-  <text x="764" y="712" fill="#231913" font-size="21" font-family="Arial, Noto Sans SC, sans-serif">- 当前店铺订单预览</text>
-  <text x="740" y="760" fill="#231913" font-size="22" font-family="Arial, Noto Sans SC, sans-serif">二级弹窗：</text>
-  <text x="764" y="794" fill="#231913" font-size="21" font-family="Arial, Noto Sans SC, sans-serif">- 收藏店铺</text>
-  <text x="764" y="826" fill="#231913" font-size="21" font-family="Arial, Noto Sans SC, sans-serif">- 历史订单</text>
-  <text x="1040" y="794" fill="#231913" font-size="21" font-family="Arial, Noto Sans SC, sans-serif">- 全局购物车</text>
-  <text x="1040" y="826" fill="#231913" font-size="21" font-family="Arial, Noto Sans SC, sans-serif">- 充值 / 下单确认</text>
+  <rect x="200" y="560" width="1200" height="170" rx="30" fill="#FFFFFF" stroke="#E2D1C1" stroke-width="2"/>
+  <text x="230" y="608" fill="#D86034" font-size="32" font-weight="700" font-family="Arial, Noto Sans SC, sans-serif">Express Routing + Auth Middleware</text>
+  <text x="230" y="650" fill="#231913" font-size="23" font-family="Arial, Noto Sans SC, sans-serif">authService：issueCaptcha / loginAccount / registerAccount / getCurrentAccount / logoutToken</text>
+  <text x="230" y="686" fill="#231913" font-size="23" font-family="Arial, Noto Sans SC, sans-serif">middleware/auth：requireAuth + requireRole(customer|merchant)</text>
 
-  <path d="M570 330L620 330" stroke="#D86034" stroke-width="8" stroke-linecap="round"/>
-  <path d="M650 710L710 710" stroke="#D86034" stroke-width="8" stroke-linecap="round"/>
+  <rect x="200" y="790" width="540" height="120" rx="26" fill="#FFF8EF" stroke="#E2D1C1"/>
+  <text x="230" y="836" fill="#8F3618" font-size="28" font-weight="700" font-family="Arial, Noto Sans SC, sans-serif">SQLite 身份映射</text>
+  <text x="230" y="874" fill="#231913" font-size="22" font-family="Arial, Noto Sans SC, sans-serif">accounts -> users / merchants -> shops -> products</text>
+
+  <rect x="860" y="790" width="540" height="120" rx="26" fill="#FFF8EF" stroke="#E2D1C1"/>
+  <text x="890" y="836" fill="#8F3618" font-size="28" font-weight="700" font-family="Arial, Noto Sans SC, sans-serif">会话恢复</text>
+  <text x="890" y="874" fill="#231913" font-size="22" font-family="Arial, Noto Sans SC, sans-serif">localStorage token + auth_sessions 过期时间共同生效</text>
+
+  <path d="M530 330L590 330" stroke="#D86034" stroke-width="8" stroke-linecap="round"/>
+  <path d="M1010 330L1070 330" stroke="#D86034" stroke-width="8" stroke-linecap="round"/>
+  <path d="M800 480L800 560" stroke="#D86034" stroke-width="8" stroke-linecap="round"/>
+  <path d="M470 730L470 790" stroke="#D86034" stroke-width="8" stroke-linecap="round"/>
+  <path d="M1130 730L1130 790" stroke="#D86034" stroke-width="8" stroke-linecap="round"/>
 </svg>

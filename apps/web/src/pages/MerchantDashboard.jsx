@@ -7,7 +7,6 @@ import { PromptManifest } from "../components/PromptManifest";
 import { api } from "../services/api";
 
 const initialShopForm = {
-  merchantName: "",
   name: "",
   category: "",
   description: "",
@@ -22,7 +21,7 @@ const initialProductForm = {
   tag: "",
 };
 
-export function MerchantDashboard() {
+export function MerchantDashboard({ account }) {
   const [shops, setShops] = useState([]);
   const [prompts, setPrompts] = useState({ shops: [], products: [] });
   const [imageServiceStatus, setImageServiceStatus] = useState(null);
@@ -70,7 +69,7 @@ export function MerchantDashboard() {
     }
 
     api
-      .getShopDetail(Number(selectedShopId))
+      .getMerchantShopDetail(Number(selectedShopId))
       .then(setSelectedShopDetail)
       .catch(console.error);
   }, [selectedShopId, refreshTick]);
@@ -183,6 +182,7 @@ export function MerchantDashboard() {
       />
 
       <MerchantForms
+        account={account}
         selectedShop={selectedShop}
         shopForm={shopForm}
         onShopFormChange={updateShopForm}

@@ -1,10 +1,10 @@
-﻿import { useEffect, useMemo, useState } from "react";
+﻿import { useEffect, useMemo, useRef, useState } from "react";
 import { CartPanel } from "../components/CartPanel";
 import { CustomizationModal } from "../components/CustomizationModal";
 import { ShopDetail } from "../components/ShopDetail";
 import { ShopList } from "../components/ShopList";
 import { UserToolbar } from "../components/UserToolbar";
-import { api, DEMO_USER_ID } from "../services/api";
+import { api } from "../services/api";
 
 function buildCartKey(productId, selectedOptions) {
   const optionIds = (selectedOptions || [])
@@ -28,10 +28,10 @@ export function UserHome() {
   const [orderResult, setOrderResult] = useState(null);
   const [orderError, setOrderError] = useState("");
   const [customizingProduct, setCustomizingProduct] = useState(null);
+  const hasHydratedCart = useRef(false);
 
   async function loadShopList(nextCategory = activeCategory, nextSearch = search) {
     const data = await api.getUserShops({
-      userId: DEMO_USER_ID,
       category: nextCategory,
       search: nextSearch,
     });
@@ -50,26 +50,48 @@ export function UserHome() {
       return;
     }
 
-    const detail = await api.getShopDetail(shopId, DEMO_USER_ID);
+    const detail = await api.getShopDetail(shopId);
     setSelectedShop(detail);
   }
 
   async function loadProfile() {
-    setUser(await api.getUserProfile(DEMO_USER_ID));
+    setUser(await api.getMyProfile());
   }
 
   async function loadOrderHistory() {
-    const data = await api.getUserOrders(DEMO_USER_ID);
+    const data = await api.getMyOrders();
     setOrderHistory(data.orders || []);
   }
 
+  async function loadCart() {
+    const data = await api.getMyCart();
+    setCart(data.cart || {});
+    hasHydratedCart.current = true;
+  }
+
   useEffect(() => {
-    Promise.all([loadShopList("", ""), loadProfile(), loadOrderHistory()]).catch(console.error);
+    Promise.all([loadShopList("", ""), loadProfile(), loadOrderHistory(), loadCart()]).catch(
+      console.error
+    );
   }, []);
 
   useEffect(() => {
     loadSelectedShop(selectedShopId).catch(console.error);
   }, [selectedShopId]);
+
+  useEffect(() => {
+    if (!hasHydratedCart.current) {
+      return;
+    }
+
+    const timeoutId = window.setTimeout(() => {
+      api.saveMyCart(cart).catch((error) => {
+        console.error("Failed to save cart", error);
+      });
+    }, 250);
+
+    return () => window.clearTimeout(timeoutId);
+  }, [cart]);
 
   const selectedCartItems = selectedShop ? cart[selectedShop.id] || [] : [];
   const selectedQuantities = selectedCartItems.reduce((acc, item) => {
@@ -202,7 +224,7 @@ export function UserHome() {
   }
 
   async function handleFavorite(shopId) {
-    await api.toggleFavorite(shopId, DEMO_USER_ID);
+    await api.toggleFavorite(shopId);
     await Promise.all([loadShopList(), loadSelectedShop(shopId), loadProfile()]);
   }
 
@@ -218,7 +240,7 @@ export function UserHome() {
         throw new Error("单次充值不能超过 2000 元");
       }
 
-      await api.recharge(amount, DEMO_USER_ID);
+      await api.recharge(amount);
       await loadProfile();
       setRechargeFeedback({ type: "success", message: `已成功充值 ${amount} 元。` });
       return true;
@@ -239,7 +261,6 @@ export function UserHome() {
 
     try {
       const result = await api.simulateOrder({
-        userId: DEMO_USER_ID,
         shopId: selectedShop.id,
         items: cartItems.map((item) => ({
           productId: item.productId,

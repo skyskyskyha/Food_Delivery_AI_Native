@@ -1,26 +1,54 @@
 const {
   demoUsers,
+  seedAccounts,
   shopDefinitions,
   SEED_VERSION,
-  toAiImageUrl,
   normalizeProductTags,
 } = require("./seed-data");
 
 function insertSeedData({ run, get, withTransaction }) {
   withTransaction(() => {
-    const userIds = demoUsers.map((user) =>
-      run(
-        `INSERT INTO users (name, email, wallet_balance, avatar_url)
-         VALUES (?, ?, ?, ?)`,
-        [user.name, user.email, user.walletBalance, user.avatarUrl]
-      ).lastInsertRowid
-    );
+    const accountIdsByUsername = new Map();
+    seedAccounts.forEach((account) => {
+      const accountId = run(
+        `INSERT INTO accounts (email, username, password_hash, role, status)
+         VALUES (?, ?, ?, ?, ?)`,
+        [
+          account.email,
+          account.username,
+          account.passwordHash,
+          account.role,
+          account.status || "ACTIVE",
+        ]
+      ).lastInsertRowid;
+
+      accountIdsByUsername.set(account.username, accountId);
+    });
+
+    const userIds = demoUsers.map((user, index) => {
+      const seedAccount = seedAccounts.filter((account) => account.role === "customer")[index];
+      return run(
+        `INSERT INTO users (account_id, name, email, wallet_balance, avatar_url)
+         VALUES (?, ?, ?, ?, ?)`,
+        [
+          accountIdsByUsername.get(seedAccount.username),
+          user.name,
+          user.email,
+          user.walletBalance,
+          user.avatarUrl,
+        ]
+      ).lastInsertRowid;
+    });
 
     shopDefinitions.forEach((shopDef, index) => {
+      const merchantAccount = seedAccounts.find(
+        (account) => account.role === "merchant" && account.shopSlug === shopDef.slug
+      );
       const merchantId = run(
-        `INSERT INTO merchants (slug, name, description, support_phone)
-         VALUES (?, ?, ?, ?)`,
+        `INSERT INTO merchants (account_id, slug, name, description, support_phone)
+         VALUES (?, ?, ?, ?, ?)`,
         [
+          accountIdsByUsername.get(merchantAccount.username),
           shopDef.slug,
           shopDef.merchantName,
           shopDef.description,
@@ -44,7 +72,7 @@ function insertSeedData({ run, get, withTransaction }) {
           shopDef.rating,
           shopDef.reviewsCount,
           shopDef.etaMinutes,
-          shopDef.imageUrl || toAiImageUrl(shopDef.imagePrompt, 960, 640),
+          shopDef.imageUrl || "",
           shopDef.imagePrompt,
         ]
       ).lastInsertRowid;

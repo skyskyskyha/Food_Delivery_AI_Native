@@ -1,46 +1,119 @@
 ﻿const API_BASE = "http://localhost:4000/api";
-export const DEMO_USER_ID = 1;
+const AUTH_TOKEN_KEY = "tt_delivery_auth_token";
+
+export function getStoredAuthToken() {
+  return window.localStorage.getItem(AUTH_TOKEN_KEY) || "";
+}
+
+export function setStoredAuthToken(token) {
+  if (token) {
+    window.localStorage.setItem(AUTH_TOKEN_KEY, token);
+  } else {
+    window.localStorage.removeItem(AUTH_TOKEN_KEY);
+  }
+}
 
 async function fetchJson(path, options) {
-  const response = await fetch(`${API_BASE}${path}`, options);
-  const data = await response.json();
+  const token = getStoredAuthToken();
+  const headers = new Headers(options?.headers || {});
+
+  if (token) {
+    headers.set("Authorization", `Bearer ${token}`);
+  }
+
+  const response = await fetch(`${API_BASE}${path}`, {
+    ...options,
+    headers,
+  });
+
+  const rawText = await response.text();
+  let data = {};
+
+  if (rawText) {
+    try {
+      data = JSON.parse(rawText);
+    } catch (_error) {
+      throw new Error("后端接口当前不可用，请确认服务已重启并返回 JSON。");
+    }
+  }
+
+  if (response.status === 401) {
+    setStoredAuthToken("");
+  }
 
   if (!response.ok) {
-    throw new Error(data.message || "Request failed");
+    throw new Error(data.message || "请求失败，请稍后再试。");
   }
 
   return data;
 }
 
 export const api = {
-  getUserShops({ userId = DEMO_USER_ID, category = "", search = "" } = {}) {
+  getCaptcha() {
+    return fetchJson("/auth/captcha");
+  },
+  getTestAccounts() {
+    return fetchJson("/auth/test-accounts");
+  },
+  register(payload) {
+    return fetchJson("/auth/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+  },
+  login(payload) {
+    return fetchJson("/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+  },
+  getCurrentAccount() {
+    return fetchJson("/auth/me");
+  },
+  logout() {
+    return fetchJson("/auth/logout", {
+      method: "POST",
+    });
+  },
+  getUserShops({ category = "", search = "" } = {}) {
     const query = new URLSearchParams();
-    query.set("userId", String(userId));
     if (category) query.set("category", category);
     if (search) query.set("search", search);
     return fetchJson(`/user/shops?${query.toString()}`);
   },
-  getShopDetail(shopId, userId = DEMO_USER_ID) {
-    return fetchJson(`/user/shops/${shopId}?userId=${userId}`);
+  getShopDetail(shopId) {
+    return fetchJson(`/user/shops/${shopId}`);
   },
   getUserProduct(productId) {
     return fetchJson(`/user/products/${productId}`);
   },
-  getUserProfile(userId = DEMO_USER_ID) {
-    return fetchJson(`/user/profile/${userId}`);
+  getMyProfile() {
+    return fetchJson("/user/me/profile");
   },
-  getUserOrders(userId = DEMO_USER_ID) {
-    return fetchJson(`/user/profile/${userId}/orders`);
+  getMyCart() {
+    return fetchJson("/user/me/cart");
   },
-  toggleFavorite(shopId, userId = DEMO_USER_ID) {
-    return fetchJson(`/user/profile/${userId}/favorites`, {
+  saveMyCart(cart) {
+    return fetchJson("/user/me/cart", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ cart }),
+    });
+  },
+  getMyOrders() {
+    return fetchJson("/user/me/orders");
+  },
+  toggleFavorite(shopId) {
+    return fetchJson("/user/me/favorites", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ shopId }),
     });
   },
-  recharge(amount, userId = DEMO_USER_ID) {
-    return fetchJson(`/user/profile/${userId}/recharge`, {
+  recharge(amount) {
+    return fetchJson("/user/me/recharge", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ amount }),
@@ -55,6 +128,9 @@ export const api = {
   },
   getMerchantShops() {
     return fetchJson("/merchant/shops");
+  },
+  getMerchantShopDetail(shopId) {
+    return fetchJson(`/merchant/shops/${shopId}`);
   },
   createMerchantShop(payload) {
     return fetchJson("/merchant/shops", {
