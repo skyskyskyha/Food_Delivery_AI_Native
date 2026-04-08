@@ -1,0 +1,45 @@
+﻿<svg width="1400" height="920" viewBox="0 0 1400 920" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1400" height="920" rx="32" fill="#F7F2EA"/>
+  <text x="60" y="90" fill="#231913" font-size="44" font-family="Arial, Noto Sans SC, sans-serif" font-weight="700">2026-04-07 System Design</text>
+  <text x="60" y="128" fill="#7D6B5D" font-size="22" font-family="Arial, Noto Sans SC, sans-serif">天天外卖：商家工作台、用户个人中心、全局购物车与确认弹窗的一体化本地架构</text>
+
+  <rect x="60" y="180" width="380" height="240" rx="26" fill="#FFF8EF" stroke="#E6D5C4"/>
+  <text x="88" y="226" fill="#8F3618" font-size="28" font-weight="700" font-family="Arial, Noto Sans SC, sans-serif">用户端</text>
+  <text x="88" y="270" fill="#231913" font-size="22" font-family="Arial, Noto Sans SC, sans-serif">- 商家浏览与分类筛选</text>
+  <text x="88" y="306" fill="#231913" font-size="22" font-family="Arial, Noto Sans SC, sans-serif">- 商品客制化弹窗</text>
+  <text x="88" y="342" fill="#231913" font-size="22" font-family="Arial, Noto Sans SC, sans-serif">- 当前店铺订单预览</text>
+  <text x="88" y="378" fill="#231913" font-size="22" font-family="Arial, Noto Sans SC, sans-serif">- 个人中心二级菜单</text>
+
+  <rect x="510" y="180" width="380" height="240" rx="26" fill="#FFF8EF" stroke="#E6D5C4"/>
+  <text x="538" y="226" fill="#8F3618" font-size="28" font-weight="700" font-family="Arial, Noto Sans SC, sans-serif">商家端</text>
+  <text x="538" y="270" fill="#231913" font-size="22" font-family="Arial, Noto Sans SC, sans-serif">- 单店铺工作台</text>
+  <text x="538" y="306" fill="#231913" font-size="22" font-family="Arial, Noto Sans SC, sans-serif">- 商品标签编辑</text>
+  <text x="538" y="342" fill="#231913" font-size="22" font-family="Arial, Noto Sans SC, sans-serif">- 规格组 / 选项配置</text>
+  <text x="538" y="378" fill="#231913" font-size="22" font-family="Arial, Noto Sans SC, sans-serif">- AI 图片资产管理</text>
+
+  <rect x="960" y="180" width="380" height="240" rx="26" fill="#FFF8EF" stroke="#E6D5C4"/>
+  <text x="988" y="226" fill="#8F3618" font-size="28" font-weight="700" font-family="Arial, Noto Sans SC, sans-serif">共享前端资产</text>
+  <text x="988" y="270" fill="#231913" font-size="22" font-family="Arial, Noto Sans SC, sans-serif">- 天天外卖品牌头图</text>
+  <text x="988" y="306" fill="#231913" font-size="22" font-family="Arial, Noto Sans SC, sans-serif">- favicon / logo</text>
+  <text x="988" y="342" fill="#231913" font-size="22" font-family="Arial, Noto Sans SC, sans-serif">- 卡通鸡头像</text>
+  <text x="988" y="378" fill="#231913" font-size="22" font-family="Arial, Noto Sans SC, sans-serif">- 本地生成图片目录</text>
+
+  <rect x="220" y="500" width="960" height="170" rx="30" fill="#FFFFFF" stroke="#E2D1C1" stroke-width="2"/>
+  <text x="250" y="548" fill="#D86034" font-size="32" font-weight="700" font-family="Arial, Noto Sans SC, sans-serif">Node.js / Express API Layer</text>
+  <text x="250" y="590" fill="#231913" font-size="23" font-family="Arial, Noto Sans SC, sans-serif">用户接口：店铺、商品详情、收藏、充值、下单、历史订单</text>
+  <text x="250" y="626" fill="#231913" font-size="23" font-family="Arial, Noto Sans SC, sans-serif">商家接口：店铺管理、商品管理、标签更新、规格组、规格选项、图片生成</text>
+
+  <rect x="220" y="720" width="430" height="130" rx="26" fill="#FFF8EF" stroke="#E2D1C1"/>
+  <text x="248" y="768" fill="#8F3618" font-size="28" font-weight="700" font-family="Arial, Noto Sans SC, sans-serif">SQLite</text>
+  <text x="248" y="808" fill="#231913" font-size="22" font-family="Arial, Noto Sans SC, sans-serif">users / favorites / orders / products / modifiers</text>
+
+  <rect x="750" y="720" width="430" height="130" rx="26" fill="#FFF8EF" stroke="#E2D1C1"/>
+  <text x="778" y="768" fill="#8F3618" font-size="28" font-weight="700" font-family="Arial, Noto Sans SC, sans-serif">本地静态资源</text>
+  <text x="778" y="808" fill="#231913" font-size="22" font-family="Arial, Noto Sans SC, sans-serif">public/generated + logo / avatar SVG assets</text>
+
+  <path d="M440 420L620 500" stroke="#D86034" stroke-width="8" stroke-linecap="round"/>
+  <path d="M700 420L700 500" stroke="#D86034" stroke-width="8" stroke-linecap="round"/>
+  <path d="M1060 420L880 500" stroke="#D86034" stroke-width="8" stroke-linecap="round"/>
+  <path d="M700 670L430 720" stroke="#D86034" stroke-width="8" stroke-linecap="round"/>
+  <path d="M700 670L960 720" stroke="#D86034" stroke-width="8" stroke-linecap="round"/>
+</svg>

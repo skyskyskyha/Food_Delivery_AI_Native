@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+﻿import { useEffect, useMemo, useState } from "react";
 import { CartPanel } from "../components/CartPanel";
 import { CustomizationModal } from "../components/CustomizationModal";
 import { ShopDetail } from "../components/ShopDetail";
@@ -21,9 +21,12 @@ export function UserHome() {
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState("");
   const [user, setUser] = useState(null);
+  const [orderHistory, setOrderHistory] = useState([]);
   const [cart, setCart] = useState({});
   const [rechargeAmount, setRechargeAmount] = useState("50");
+  const [rechargeFeedback, setRechargeFeedback] = useState(null);
   const [orderResult, setOrderResult] = useState(null);
+  const [orderError, setOrderError] = useState("");
   const [customizingProduct, setCustomizingProduct] = useState(null);
 
   async function loadShopList(nextCategory = activeCategory, nextSearch = search) {
@@ -55,8 +58,13 @@ export function UserHome() {
     setUser(await api.getUserProfile(DEMO_USER_ID));
   }
 
+  async function loadOrderHistory() {
+    const data = await api.getUserOrders(DEMO_USER_ID);
+    setOrderHistory(data.orders || []);
+  }
+
   useEffect(() => {
-    Promise.all([loadShopList("", ""), loadProfile()]).catch(console.error);
+    Promise.all([loadShopList("", ""), loadProfile(), loadOrderHistory()]).catch(console.error);
   }, []);
 
   useEffect(() => {
@@ -86,6 +94,7 @@ export function UserHome() {
 
     const cartKey = buildCartKey(product.id, []);
     setOrderResult(null);
+    setOrderError("");
     setCart((current) => {
       const currentItems = [...(current[selectedShop.id] || [])];
       const existingIndex = currentItems.findIndex((entry) => entry.cartKey === cartKey);
@@ -123,6 +132,7 @@ export function UserHome() {
 
     const cartKey = buildCartKey(item.product.id, item.selectedOptions);
     setOrderResult(null);
+    setOrderError("");
     setCart((current) => {
       const currentItems = [...(current[selectedShop.id] || [])];
       const existingIndex = currentItems.findIndex((entry) => entry.cartKey === cartKey);
@@ -156,24 +166,80 @@ export function UserHome() {
     setCustomizingProduct(null);
   }
 
+  function handleCartQuantityChange(cartKey, delta) {
+    if (!selectedShop) {
+      return;
+    }
+
+    setOrderResult(null);
+    setOrderError("");
+    setCart((current) => {
+      const currentItems = [...(current[selectedShop.id] || [])];
+      const index = currentItems.findIndex((entry) => entry.cartKey === cartKey);
+
+      if (index < 0) {
+        return current;
+      }
+
+      const target = currentItems[index];
+      const nextQuantity = target.quantity + delta;
+
+      if (nextQuantity <= 0) {
+        currentItems.splice(index, 1);
+      } else {
+        currentItems[index] = {
+          ...target,
+          quantity: nextQuantity,
+          subtotal: Number((target.unitPrice * nextQuantity).toFixed(2)),
+        };
+      }
+
+      return {
+        ...current,
+        [selectedShop.id]: currentItems,
+      };
+    });
+  }
+
   async function handleFavorite(shopId) {
     await api.toggleFavorite(shopId, DEMO_USER_ID);
     await Promise.all([loadShopList(), loadSelectedShop(shopId), loadProfile()]);
   }
 
-  async function handleRecharge(event) {
-    event.preventDefault();
-    await api.recharge(Number(rechargeAmount), DEMO_USER_ID);
-    await loadProfile();
+  async function handleRecharge() {
+    const amount = Number(rechargeAmount);
+    setRechargeFeedback(null);
+
+    try {
+      if (!amount || amount <= 0) {
+        throw new Error("充值金额必须大于 0");
+      }
+      if (amount > 2000) {
+        throw new Error("单次充值不能超过 2000 元");
+      }
+
+      await api.recharge(amount, DEMO_USER_ID);
+      await loadProfile();
+      setRechargeFeedback({ type: "success", message: `已成功充值 ${amount} 元。` });
+      return true;
+    } catch (error) {
+      setRechargeFeedback({ type: "error", message: error.message || "充值失败，请稍后重试" });
+      return false;
+    }
   }
 
   async function handleOrderSubmit() {
     if (!selectedShop || cartItems.length === 0) {
-      return;
+      setOrderResult(null);
+      setOrderError("请先选购一些商品，再提交订单。");
+      return false;
     }
 
-    const result = await api.simulateOrder({
-      userId: DEMO_USER_ID,
+    setOrderError("");
+
+    try {
+      const result = await api.simulateOrder({
+        userId: DEMO_USER_ID,
         shopId: selectedShop.id,
         items: cartItems.map((item) => ({
           productId: item.productId,
@@ -182,10 +248,17 @@ export function UserHome() {
             optionId: option.optionId,
           })),
         })),
-    });
+      });
 
-    setOrderResult(result);
-    setCart((current) => ({ ...current, [selectedShop.id]: [] }));
+      setOrderResult(result);
+      setCart((current) => ({ ...current, [selectedShop.id]: [] }));
+      await Promise.all([loadProfile(), loadOrderHistory()]);
+      return true;
+    } catch (error) {
+      setOrderResult(null);
+      setOrderError(error.message || "下单失败，请稍后重试");
+      return false;
+    }
   }
 
   async function handleCategoryChange(nextCategory) {
@@ -196,6 +269,10 @@ export function UserHome() {
   async function handleSearchChange(nextSearch) {
     setSearch(nextSearch);
     await loadShopList(activeCategory, nextSearch);
+  }
+
+  function handleFavoriteShopSelect(shopId) {
+    setSelectedShopId(shopId);
   }
 
   return (
@@ -220,15 +297,24 @@ export function UserHome() {
         />
         <CartPanel
           user={user}
+          shops={shops}
+          cart={cart}
           rechargeAmount={rechargeAmount}
           onRechargeAmountChange={setRechargeAmount}
           onRecharge={handleRecharge}
+          rechargeFeedback={rechargeFeedback}
           selectedShop={selectedShop}
           items={cartItems}
           itemsTotal={itemsTotal}
           total={total}
           onSubmit={handleOrderSubmit}
+          onChangeItemQuantity={handleCartQuantityChange}
           orderResult={orderResult}
+          orderError={orderError}
+          favorites={user?.favorites || []}
+          orderHistory={orderHistory}
+          onSelectFavoriteShop={handleFavoriteShopSelect}
+          onSelectShop={setSelectedShopId}
         />
       </main>
 

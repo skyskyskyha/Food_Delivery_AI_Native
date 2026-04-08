@@ -1,4 +1,4 @@
-const SEED_VERSION = "v4-marketplace-demo";
+const SEED_VERSION = "v5-marketplace-tagged-demo";
 
 function slugify(value) {
   return value
@@ -27,6 +27,65 @@ function createProduct(name, price, description, prompt, tags = [], modifiers = 
 
 function buildMenu(baseItems, extraItems) {
   return [...baseItems, ...extraItems];
+}
+
+function includesAny(text, keywords) {
+  return keywords.some((keyword) => text.includes(keyword));
+}
+
+function inferTagForProduct(shopSlug, product) {
+  const haystack = `${product.name} ${product.description} ${product.imagePrompt}`.toLowerCase();
+
+  switch (shopSlug) {
+    case "kfc-crispy-hub":
+      if (includesAny(haystack, ["combo", "family", "breakfast", "rice bowl"])) return "套餐";
+      if (includesAny(haystack, ["cola", "tea", "sundae", "tart", "corn", "fries", "potatoes"])) return "小食饮品";
+      return "汉堡炸鸡";
+    case "spicy-crab-pot":
+      if (includesAny(haystack, ["combo", "feast"])) return "套餐";
+      if (includesAny(haystack, ["side", "ingredient", "plate", "juice", "cola", "wings", "appetizer"])) return "加菜小食";
+      return "锅物主菜";
+    case "grain-pancake-lab":
+      if (includesAny(haystack, ["combo", "family", "set"])) return "套餐";
+      if (includesAny(haystack, ["soy milk", "porridge", "tea egg", "youtiao", "drink"])) return "饮品小吃";
+      return "煎饼卷饼";
+    case "bubble-tea-corner":
+      if (includesAny(haystack, ["combo", "share", "two bubble tea"])) return "套餐";
+      if (includesAny(haystack, ["dessert", "cake", "tiramisu", "mochi", "cheesecake", "box"])) return "甜品";
+      return "奶茶饮品";
+    case "malatang-street":
+      if (includesAny(haystack, ["combo", "night snack"])) return "套餐";
+      if (includesAny(haystack, ["ingredient", "side", "plum", "dessert", "jelly"])) return "加菜小食";
+      return "麻辣烫";
+    case "sushi-yoko":
+      if (includesAny(haystack, ["platter", "family"])) return "套餐";
+      if (includesAny(haystack, ["dessert", "salad", "drink", "soda", "pudding", "side dish", "appetizer"])) return "小食甜品";
+      return "寿司主食";
+    case "korean-fried-chicken":
+      if (includesAny(haystack, ["combo", "feast"])) return "套餐";
+      if (includesAny(haystack, ["drink", "wine", "fries", "snack", "salad", "corn dog"])) return "小食饮品";
+      return "韩式主食";
+    case "burger-garage":
+      if (includesAny(haystack, ["combo", "family", "kids"])) return "套餐";
+      if (includesAny(haystack, ["milkshake", "cola", "soda", "rings", "fries", "tenders"])) return "小食饮品";
+      return "汉堡主食";
+    case "healthy-bowl-club":
+      if (includesAny(haystack, ["combo", "catering", "office"])) return "套餐";
+      if (includesAny(haystack, ["juice", "coffee", "shake", "smoothie", "dessert", "snack", "bar"])) return "饮品轻食";
+      return "能量碗沙拉";
+    default:
+      if (includesAny(haystack, ["combo", "set", "family", "share"])) return "套餐";
+      if (includesAny(haystack, ["drink", "tea", "coffee", "dessert", "cake", "juice"])) return "饮品甜品";
+      return "招牌主食";
+  }
+}
+
+function normalizeProductTags(shopSlug, product) {
+  const explicitTag = Array.isArray(product.tags)
+    ? product.tags.find(Boolean)
+    : product.tags || product.tag;
+
+  return explicitTag ? [explicitTag] : [inferTagForProduct(shopSlug, product)];
 }
 
 const shopDefinitions = [
@@ -656,9 +715,7 @@ const demoUsers = [
     name: "Demo User",
     email: "demo@local.app",
     walletBalance: 300,
-    avatarUrl: toAiImageUrl(
-      "friendly young food delivery app user portrait, warm natural light, realistic avatar"
-    , 512, 512),
+    avatarUrl: "/cartoon-chicken-avatar.svg",
   },
 ];
 
@@ -668,4 +725,5 @@ module.exports = {
   shopDefinitions,
   slugify,
   toAiImageUrl,
+  normalizeProductTags,
 };

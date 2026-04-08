@@ -1,4 +1,10 @@
-const { demoUsers, shopDefinitions, SEED_VERSION, toAiImageUrl } = require("./seed-data");
+const {
+  demoUsers,
+  shopDefinitions,
+  SEED_VERSION,
+  toAiImageUrl,
+  normalizeProductTags,
+} = require("./seed-data");
 
 function insertSeedData({ run, get, withTransaction }) {
   withTransaction(() => {
@@ -44,6 +50,7 @@ function insertSeedData({ run, get, withTransaction }) {
       ).lastInsertRowid;
 
       shopDef.products.forEach((product) => {
+        const normalizedTags = normalizeProductTags(shopDef.slug, product);
         const productId = run(
           `INSERT INTO products (
              shop_id, slug, name, description, price, image_url, image_prompt, tags
@@ -56,7 +63,7 @@ function insertSeedData({ run, get, withTransaction }) {
             product.price,
             product.imageUrl,
             product.imagePrompt,
-            JSON.stringify(product.tags || []),
+            JSON.stringify(normalizedTags),
           ]
         ).lastInsertRowid;
 

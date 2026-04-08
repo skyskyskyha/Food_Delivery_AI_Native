@@ -73,6 +73,129 @@ function buildProduct(product) {
   };
 }
 
+function includesAny(text, keywords) {
+  return keywords.some((keyword) => text.includes(keyword));
+}
+
+function inferTagForRuntime(shopSlug, product) {
+  const haystack = `${product.name} ${product.description} ${product.image_prompt || product.imagePrompt || ""}`.toLowerCase();
+
+  switch (shopSlug) {
+    case "kfc-crispy-hub":
+      if (includesAny(haystack, ["combo", "family", "breakfast", "rice bowl"])) return "套餐";
+      if (includesAny(haystack, ["cola", "tea", "sundae", "tart", "corn", "fries", "potatoes"])) return "小食饮品";
+      return "汉堡炸鸡";
+    case "spicy-crab-pot":
+      if (includesAny(haystack, ["combo", "feast"])) return "套餐";
+      if (includesAny(haystack, ["side", "ingredient", "plate", "juice", "cola", "wings", "appetizer"])) return "加菜小食";
+      return "锅物主菜";
+    case "grain-pancake-lab":
+      if (includesAny(haystack, ["combo", "family", "set"])) return "套餐";
+      if (includesAny(haystack, ["soy milk", "porridge", "tea egg", "youtiao", "drink"])) return "饮品小吃";
+      return "煎饼卷饼";
+    case "bubble-tea-corner":
+      if (includesAny(haystack, ["combo", "share", "two bubble tea"])) return "套餐";
+      if (includesAny(haystack, ["dessert", "cake", "tiramisu", "mochi", "cheesecake", "box"])) return "甜品";
+      return "奶茶饮品";
+    case "malatang-street":
+      if (includesAny(haystack, ["combo", "night snack"])) return "套餐";
+      if (includesAny(haystack, ["ingredient", "side", "plum", "dessert", "jelly"])) return "加菜小食";
+      return "麻辣烫";
+    case "sushi-yoko":
+      if (includesAny(haystack, ["platter", "family"])) return "套餐";
+      if (includesAny(haystack, ["dessert", "salad", "drink", "soda", "pudding", "side dish", "appetizer"])) return "小食甜品";
+      return "寿司主食";
+    case "korean-fried-chicken":
+      if (includesAny(haystack, ["combo", "feast"])) return "套餐";
+      if (includesAny(haystack, ["drink", "wine", "fries", "snack", "salad", "corn dog"])) return "小食饮品";
+      return "韩式主食";
+    case "burger-garage":
+      if (includesAny(haystack, ["combo", "family", "kids"])) return "套餐";
+      if (includesAny(haystack, ["milkshake", "cola", "soda", "rings", "fries", "tenders"])) return "小食饮品";
+      return "汉堡主食";
+    case "healthy-bowl-club":
+      if (includesAny(haystack, ["combo", "catering", "office"])) return "套餐";
+      if (includesAny(haystack, ["juice", "coffee", "shake", "smoothie", "dessert", "snack", "bar"])) return "饮品轻食";
+      return "能量碗沙拉";
+    default:
+      if (includesAny(haystack, ["combo", "set", "family", "share"])) return "套餐";
+      if (includesAny(haystack, ["drink", "tea", "coffee", "dessert", "cake", "juice"])) return "饮品甜品";
+      return "招牌主食";
+  }
+}
+
+function buildTaggedProduct(product, shopSlug) {
+  const built = buildProduct(product);
+  if (built.tags.length > 0) {
+    return built;
+  }
+
+  return {
+    ...built,
+    tags: [inferTagForRuntime(shopSlug, product)],
+  };
+}
+
+function getOrderHistoryForUser(userId) {
+  const orders = query(
+    `SELECT
+       orders.id,
+       orders.shop_id,
+       orders.status,
+       orders.total_amount,
+       orders.created_at,
+       shops.name AS shop_name
+     FROM orders
+     JOIN shops ON shops.id = orders.shop_id
+     WHERE orders.user_id = ?
+     ORDER BY orders.id DESC
+     LIMIT 12`,
+    [userId]
+  );
+
+  return orders.map((order) => {
+    const items = query(
+      `SELECT id, product_id, quantity, unit_price, subtotal
+       FROM order_items
+       WHERE order_id = ?
+       ORDER BY id ASC`,
+      [order.id]
+    ).map((item) => {
+      const product = get("SELECT name FROM products WHERE id = ?", [item.product_id]);
+      const selections = query(
+        `SELECT modifier_option_name, price_delta
+         FROM order_item_modifier_selections
+         WHERE order_item_id = ?
+         ORDER BY id ASC`,
+        [item.id]
+      ).map((selection) => ({
+        optionName: selection.modifier_option_name,
+        priceDelta: toNumber(selection.price_delta),
+      }));
+
+      return {
+        id: toNumber(item.id),
+        productId: toNumber(item.product_id),
+        name: product?.name || "已下架商品",
+        quantity: toNumber(item.quantity),
+        unitPrice: toNumber(item.unit_price),
+        subtotal: toNumber(item.subtotal),
+        selections,
+      };
+    });
+
+    return {
+      id: toNumber(order.id),
+      shopId: toNumber(order.shop_id),
+      shopName: order.shop_name,
+      status: order.status,
+      totalAmount: toNumber(order.total_amount),
+      createdAt: order.created_at,
+      items,
+    };
+  });
+}
+
 function getModifierGroupsForProduct(productId) {
   const groups = query(
     `SELECT id, product_id, name, selection_type, required, min_select, max_select, display_order, is_available
@@ -252,7 +375,7 @@ app.get("/api/user/shops/:id", (req, res) => {
      ORDER BY price ASC, id ASC`,
     [req.params.id]
   ).map((product) => ({
-    ...buildProduct(product),
+    ...buildTaggedProduct(product, shop.slug),
     modifierGroups: getModifierGroupsForProduct(product.id),
   }));
 
@@ -291,7 +414,10 @@ app.get("/api/user/profile/:userId", (req, res) => {
     id: toNumber(user.id),
     name: user.name,
     email: user.email,
-    avatarUrl: user.avatar_url,
+    avatarUrl:
+      user.avatar_url && !String(user.avatar_url).includes("image.pollinations.ai")
+        ? user.avatar_url
+        : "/cartoon-chicken-avatar.svg",
     walletBalance: toNumber(user.wallet_balance),
     favorites,
   });
@@ -312,6 +438,19 @@ app.get("/api/user/products/:productId", (req, res) => {
   res.json({
     ...buildProduct(product),
     modifierGroups: getModifierGroupsForProduct(product.id),
+  });
+});
+
+app.get("/api/user/profile/:userId/orders", (req, res) => {
+  const userId = Number(req.params.userId);
+  const user = get("SELECT id FROM users WHERE id = ?", [userId]);
+
+  if (!user) {
+    return res.status(404).json({ message: "User not found" });
+  }
+
+  res.json({
+    orders: getOrderHistoryForUser(userId),
   });
 });
 
@@ -343,6 +482,10 @@ app.post("/api/user/profile/:userId/recharge", (req, res) => {
 
   if (!amount || amount <= 0) {
     return res.status(400).json({ message: "amount must be greater than 0" });
+  }
+
+  if (amount > 2000) {
+    return res.status(400).json({ message: "Single recharge cannot exceed 2000" });
   }
 
   const user = withTransaction(() => {
@@ -627,7 +770,7 @@ app.post("/api/merchant/shops", (req, res) => {
 });
 
 app.post("/api/merchant/products", (req, res) => {
-  const { shopId, name, description, price, tags = [] } = req.body;
+  const { shopId, name, description, price, tags = [], tag = "" } = req.body;
 
   if (!shopId || !name || price === undefined || price === null || price === "") {
     return res.status(400).json({ message: "shopId, name and price are required" });
@@ -642,6 +785,10 @@ app.post("/api/merchant/products", (req, res) => {
   const imagePrompt = `menu item for ${shop.name}: ${name}, ${description || "restaurant takeout dish"}, realistic food photography`;
   const imageUrl = toAiImageUrl(imagePrompt, 640, 480);
 
+  const normalizedTag = Array.isArray(tags)
+    ? tags.map((item) => String(item).trim()).filter(Boolean)[0] || ""
+    : String(tag || "").trim();
+
   const result = run(
     `INSERT INTO products (
        shop_id, slug, name, description, price, image_url, image_prompt, tags
@@ -654,7 +801,7 @@ app.post("/api/merchant/products", (req, res) => {
       Number(price),
       imageUrl,
       imagePrompt,
-      JSON.stringify(tags),
+      JSON.stringify(normalizedTag ? [normalizedTag] : []),
     ]
   );
 
@@ -666,6 +813,46 @@ app.post("/api/merchant/products", (req, res) => {
   );
 
   return res.status(201).json(buildProduct(product));
+});
+
+app.patch("/api/merchant/products/:productId", (req, res) => {
+  const productId = Number(req.params.productId);
+  const { tag = "", name, description, price } = req.body;
+
+  const product = get(
+    `SELECT id, shop_id, slug, name, description, price, image_url, image_prompt, tags, is_available
+     FROM products
+     WHERE id = ?`,
+    [productId]
+  );
+
+  if (!product) {
+    return res.status(404).json({ message: "Product not found" });
+  }
+
+  const normalizedTag = String(tag || "").trim();
+
+  run(
+    `UPDATE products
+     SET name = ?, description = ?, price = ?, tags = ?
+     WHERE id = ?`,
+    [
+      name === undefined ? product.name : name,
+      description === undefined ? product.description : description,
+      price === undefined || price === null || price === "" ? product.price : Number(price),
+      JSON.stringify(normalizedTag ? [normalizedTag] : []),
+      productId,
+    ]
+  );
+
+  const updated = get(
+    `SELECT id, shop_id, slug, name, description, price, image_url, image_prompt, tags, is_available
+     FROM products
+     WHERE id = ?`,
+    [productId]
+  );
+
+  res.json(buildProduct(updated));
 });
 
 app.post("/api/merchant/products/:productId/modifier-groups", (req, res) => {
@@ -778,6 +965,55 @@ app.post("/api/merchant/modifier-groups/:groupId/options", (req, res) => {
     isDefault: toNumber(created.is_default) === 1,
     displayOrder: toNumber(created.display_order),
     isAvailable: toNumber(created.is_available) === 1,
+  });
+});
+
+app.delete("/api/merchant/modifier-groups/:groupId", (req, res) => {
+  const groupId = Number(req.params.groupId);
+  const group = get(
+    `SELECT id, product_id, name
+     FROM product_modifier_groups
+     WHERE id = ?`,
+    [groupId]
+  );
+
+  if (!group) {
+    return res.status(404).json({ message: "Modifier group not found" });
+  }
+
+  withTransaction(() => {
+    run("DELETE FROM product_modifier_options WHERE group_id = ?", [groupId]);
+    run("DELETE FROM product_modifier_groups WHERE id = ?", [groupId]);
+  });
+
+  res.json({
+    deleted: true,
+    groupId,
+    productId: toNumber(group.product_id),
+    name: group.name,
+  });
+});
+
+app.delete("/api/merchant/modifier-options/:optionId", (req, res) => {
+  const optionId = Number(req.params.optionId);
+  const option = get(
+    `SELECT id, group_id, name
+     FROM product_modifier_options
+     WHERE id = ?`,
+    [optionId]
+  );
+
+  if (!option) {
+    return res.status(404).json({ message: "Modifier option not found" });
+  }
+
+  run("DELETE FROM product_modifier_options WHERE id = ?", [optionId]);
+
+  res.json({
+    deleted: true,
+    optionId,
+    groupId: toNumber(option.group_id),
+    name: option.name,
   });
 });
 
@@ -984,12 +1220,12 @@ app.post("/api/merchant/shops/:shopId/generate-sample-menu-images", async (req, 
 
 app.get("/api/merchant/prompts", (_req, res) => {
   const shops = query(
-    `SELECT name, image_prompt
+    `SELECT id, name, image_prompt
      FROM shops
      ORDER BY id ASC`
   );
   const products = query(
-    `SELECT name, image_prompt
+    `SELECT id, shop_id, name, image_prompt
      FROM products
      ORDER BY id ASC
      LIMIT 50`

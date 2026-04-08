@@ -1,15 +1,19 @@
-export function AppHeader({ view, onViewChange }) {
+﻿export function AppHeader({ view, onViewChange }) {
   return (
-    <header className="hero">
-      <div>
-        <span className="eyebrow">Food Delivery Native Demo</span>
-        <h1>用户端与商家端分离的本地外卖系统</h1>
+    <header className="hero brand-hero">
+      <div className="brand-copy">
+        <span className="eyebrow">Tiantian Delivery</span>
+        <h1 className="brand-title">
+          <span className="brand-title-main">天天外卖</span>
+          <span className="brand-title-sub">用户端与商家端分离的本地外卖系统</span>
+        </h1>
         <p>
-          用户端只看商家和菜单，商家端单独管理店铺、商品和图片提示词。当前演示库已经扩充到约 10 家店，每家约 20 到 30 个菜品。
+          用户端专注浏览商家、收藏、下单和钱包；商家端独立管理店铺、商品、规格、标签和图片资源。
+          现在这套本地演示已经覆盖约 10 家店、每店约 20 到 30 个菜品，并支持客制化点单。
         </p>
       </div>
 
-      <div className="hero-card">
+      <div className="hero-card brand-entry-card">
         <p>当前入口</p>
         <div className="tab-row">
           <button
@@ -25,7 +29,7 @@ export function AppHeader({ view, onViewChange }) {
             商家端
           </button>
         </div>
-        <small>切换后地址 hash 会同步，方便你单独看两个端。</small>
+        <small>切换后地址 hash 会同步，方便你分别查看两端界面。</small>
       </div>
     </header>
   );

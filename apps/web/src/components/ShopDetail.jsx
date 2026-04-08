@@ -1,4 +1,5 @@
-﻿import { currency } from "../services/api";
+﻿import { useEffect, useMemo, useState } from "react";
+import { currency } from "../services/api";
 import { MenuItemCard } from "./MenuItemCard";
 import { SmartImage } from "./SmartImage";
 
@@ -9,6 +10,32 @@ export function ShopDetail({
   onCustomize,
   onQuickAdd,
 }) {
+  const [activeTag, setActiveTag] = useState("");
+
+  const productTags = useMemo(() => {
+    if (!shop) {
+      return [];
+    }
+
+    return [...new Set(shop.products.map((product) => product.tags?.[0]).filter(Boolean))];
+  }, [shop]);
+
+  const visibleProducts = useMemo(() => {
+    if (!shop) {
+      return [];
+    }
+
+    if (!activeTag) {
+      return shop.products;
+    }
+
+    return shop.products.filter((product) => product.tags?.[0] === activeTag);
+  }, [shop, activeTag]);
+
+  useEffect(() => {
+    setActiveTag("");
+  }, [shop?.id]);
+
   if (!shop) {
     return (
       <section className="panel catalog">
@@ -50,8 +77,28 @@ export function ShopDetail({
         </div>
       </div>
 
+      {productTags.length > 0 ? (
+        <div className="pill-row menu-tag-row">
+          <button
+            className={`pill ${activeTag === "" ? "active" : ""}`}
+            onClick={() => setActiveTag("")}
+          >
+            全部
+          </button>
+          {productTags.map((tag) => (
+            <button
+              key={tag}
+              className={`pill ${activeTag === tag ? "active" : ""}`}
+              onClick={() => setActiveTag(tag)}
+            >
+              {tag}
+            </button>
+          ))}
+        </div>
+      ) : null}
+
       <div className="product-grid">
-        {shop.products.map((product) => (
+        {visibleProducts.map((product) => (
           <MenuItemCard
             key={product.id}
             product={product}

@@ -1,4 +1,4 @@
-const API_BASE = "http://localhost:4000/api";
+﻿const API_BASE = "http://localhost:4000/api";
 export const DEMO_USER_ID = 1;
 
 async function fetchJson(path, options) {
@@ -16,13 +16,8 @@ export const api = {
   getUserShops({ userId = DEMO_USER_ID, category = "", search = "" } = {}) {
     const query = new URLSearchParams();
     query.set("userId", String(userId));
-    if (category) {
-      query.set("category", category);
-    }
-    if (search) {
-      query.set("search", search);
-    }
-
+    if (category) query.set("category", category);
+    if (search) query.set("search", search);
     return fetchJson(`/user/shops?${query.toString()}`);
   },
   getShopDetail(shopId, userId = DEMO_USER_ID) {
@@ -33,6 +28,9 @@ export const api = {
   },
   getUserProfile(userId = DEMO_USER_ID) {
     return fetchJson(`/user/profile/${userId}`);
+  },
+  getUserOrders(userId = DEMO_USER_ID) {
+    return fetchJson(`/user/profile/${userId}/orders`);
   },
   toggleFavorite(shopId, userId = DEMO_USER_ID) {
     return fetchJson(`/user/profile/${userId}/favorites`, {
@@ -72,6 +70,13 @@ export const api = {
       body: JSON.stringify(payload),
     });
   },
+  updateMerchantProduct(productId, payload) {
+    return fetchJson(`/merchant/products/${productId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+  },
   getMerchantProductModifiers(productId) {
     return fetchJson(`/merchant/products/${productId}/modifiers`);
   },
@@ -88,6 +93,12 @@ export const api = {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     });
+  },
+  deleteModifierGroup(groupId) {
+    return fetchJson(`/merchant/modifier-groups/${groupId}`, { method: "DELETE" });
+  },
+  deleteModifierOption(optionId) {
+    return fetchJson(`/merchant/modifier-options/${optionId}`, { method: "DELETE" });
   },
   getPromptManifest() {
     return fetchJson("/merchant/prompts");

@@ -1,19 +1,19 @@
-export function MerchantSummary({ shops, prompts, imageServiceStatus }) {
-  const totalProducts = shops.reduce((sum, shop) => sum + (shop.productCount || 0), 0);
+﻿export function MerchantSummary({ selectedShop, selectedShopDetail, imageServiceStatus }) {
+  const productCount = selectedShopDetail?.products?.length || selectedShop?.productCount || 0;
 
   return (
     <section className="merchant-summary">
       <div className="stat-card">
-        <span>演示商家</span>
-        <strong>{shops.length}</strong>
+        <span>当前店铺</span>
+        <strong>{selectedShop?.name || "未选择"}</strong>
       </div>
       <div className="stat-card">
-        <span>演示菜品</span>
-        <strong>{totalProducts}</strong>
+        <span>店内商品</span>
+        <strong>{productCount}</strong>
       </div>
       <div className="stat-card">
-        <span>图片提示词</span>
-        <strong>{(prompts?.shops?.length || 0) + (prompts?.products?.length || 0)}</strong>
+        <span>店铺分类</span>
+        <strong>{selectedShop?.category || "-"}</strong>
       </div>
       <div className="stat-card">
         <span>AI 出图服务</span>

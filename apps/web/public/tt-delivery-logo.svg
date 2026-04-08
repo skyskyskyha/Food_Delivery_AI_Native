@@ -1,0 +1,19 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="512" height="512" rx="120" fill="url(#bg)"/>
+  <circle cx="392" cy="124" r="42" fill="#FFE8B1" fill-opacity="0.95"/>
+  <path d="M122 168C122 145.909 139.909 128 162 128H281C303.091 128 321 145.909 321 168V182H364C388.301 182 408 201.699 408 226V239C408 263.301 388.301 283 364 283H321V294C321 316.091 303.091 334 281 334H257L226 392H169L203 334H162C139.909 334 122 316.091 122 294V168Z" fill="#FFF8EF"/>
+  <path d="M321 213H364C371.18 213 377 218.82 377 226V239C377 246.18 371.18 252 364 252H321V213Z" fill="#FFD36B"/>
+  <path d="M154 180H289" stroke="#D84F1F" stroke-width="22" stroke-linecap="round"/>
+  <path d="M154 230H289" stroke="#D84F1F" stroke-width="22" stroke-linecap="round"/>
+  <path d="M154 280H247" stroke="#D84F1F" stroke-width="22" stroke-linecap="round"/>
+  <path d="M328 125C340.745 103.969 363.777 90 390.073 90C416.717 90 440.009 104.342 452 125.713" stroke="#FFF8EF" stroke-width="18" stroke-linecap="round"/>
+  <path d="M104 384C138.352 344.751 190.373 320 248.175 320C305.978 320 357.999 344.751 392.351 384" stroke="#FFB061" stroke-width="20" stroke-linecap="round" opacity="0.9"/>
+  <text x="256" y="435" text-anchor="middle" font-size="78" font-weight="700" font-family="Outfit, 'Noto Sans SC', sans-serif" fill="#FFF8EF">天天</text>
+  <text x="256" y="478" text-anchor="middle" font-size="40" font-weight="600" font-family="Outfit, 'Noto Sans SC', sans-serif" fill="#FFE0C4" letter-spacing="6">DELIVERY</text>
+  <defs>
+    <linearGradient id="bg" x1="72" y1="54" x2="448" y2="470" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FF8A3D"/>
+      <stop offset="1" stop-color="#C53C16"/>
+    </linearGradient>
+  </defs>
+</svg>

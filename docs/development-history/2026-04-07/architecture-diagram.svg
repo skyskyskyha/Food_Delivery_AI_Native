@@ -1,0 +1,46 @@
+﻿<svg width="1400" height="940" viewBox="0 0 1400 940" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1400" height="940" rx="32" fill="#FCF8F2"/>
+  <text x="60" y="88" fill="#231913" font-size="44" font-weight="700" font-family="Arial, Noto Sans SC, sans-serif">Architecture Diagram</text>
+  <text x="60" y="126" fill="#7D6B5D" font-size="22" font-family="Arial, Noto Sans SC, sans-serif">今天的重点是把“状态分散”收敛成“上下文明确”的双端结构</text>
+
+  <rect x="70" y="180" width="500" height="310" rx="28" fill="#FFFDF8" stroke="#E5D7CA"/>
+  <text x="100" y="226" fill="#D86034" font-size="30" font-weight="700" font-family="Arial, Noto Sans SC, sans-serif">MerchantDashboard</text>
+  <text x="100" y="266" fill="#231913" font-size="22" font-family="Arial, Noto Sans SC, sans-serif">全局状态：</text>
+  <text x="124" y="300" fill="#231913" font-size="21" font-family="Arial, Noto Sans SC, sans-serif">selectedShopId</text>
+  <text x="124" y="332" fill="#231913" font-size="21" font-family="Arial, Noto Sans SC, sans-serif">selectedShopDetail</text>
+  <text x="124" y="364" fill="#231913" font-size="21" font-family="Arial, Noto Sans SC, sans-serif">prompts / imageServiceStatus</text>
+  <text x="124" y="396" fill="#231913" font-size="21" font-family="Arial, Noto Sans SC, sans-serif">shopForm / productForm</text>
+  <text x="100" y="446" fill="#231913" font-size="22" font-family="Arial, Noto Sans SC, sans-serif">统一传入：</text>
+  <text x="124" y="478" fill="#231913" font-size="21" font-family="Arial, Noto Sans SC, sans-serif">MerchantForms / MerchantSummary / MerchantShopTable</text>
+
+  <rect x="620" y="180" width="700" height="310" rx="28" fill="#FFFDF8" stroke="#E5D7CA"/>
+  <text x="650" y="226" fill="#D86034" font-size="30" font-weight="700" font-family="Arial, Noto Sans SC, sans-serif">MerchantModifierManager</text>
+  <text x="650" y="266" fill="#231913" font-size="22" font-family="Arial, Noto Sans SC, sans-serif">当前职责：</text>
+  <text x="674" y="300" fill="#231913" font-size="21" font-family="Arial, Noto Sans SC, sans-serif">- 当前商品选择</text>
+  <text x="674" y="332" fill="#231913" font-size="21" font-family="Arial, Noto Sans SC, sans-serif">- 店内已有标签聚合</text>
+  <text x="674" y="364" fill="#231913" font-size="21" font-family="Arial, Noto Sans SC, sans-serif">- 现有标签下拉选择 / 新建标签</text>
+  <text x="674" y="396" fill="#231913" font-size="21" font-family="Arial, Noto Sans SC, sans-serif">- 规格组新增 / 删除</text>
+  <text x="674" y="428" fill="#231913" font-size="21" font-family="Arial, Noto Sans SC, sans-serif">- 规格选项新增 / 删除</text>
+
+  <rect x="70" y="560" width="580" height="300" rx="28" fill="#FFFDF8" stroke="#E5D7CA"/>
+  <text x="100" y="606" fill="#D86034" font-size="30" font-weight="700" font-family="Arial, Noto Sans SC, sans-serif">UserHome</text>
+  <text x="100" y="646" fill="#231913" font-size="22" font-family="Arial, Noto Sans SC, sans-serif">全局状态：</text>
+  <text x="124" y="680" fill="#231913" font-size="21" font-family="Arial, Noto Sans SC, sans-serif">shops / selectedShopId / selectedShop</text>
+  <text x="124" y="712" fill="#231913" font-size="21" font-family="Arial, Noto Sans SC, sans-serif">cart（按 shopId 分桶）</text>
+  <text x="124" y="744" fill="#231913" font-size="21" font-family="Arial, Noto Sans SC, sans-serif">orderHistory / rechargeFeedback / orderError</text>
+  <text x="124" y="776" fill="#231913" font-size="21" font-family="Arial, Noto Sans SC, sans-serif">customizingProduct</text>
+
+  <rect x="710" y="560" width="610" height="300" rx="28" fill="#FFFDF8" stroke="#E5D7CA"/>
+  <text x="740" y="606" fill="#D86034" font-size="30" font-weight="700" font-family="Arial, Noto Sans SC, sans-serif">CartPanel</text>
+  <text x="740" y="646" fill="#231913" font-size="22" font-family="Arial, Noto Sans SC, sans-serif">常驻区域：</text>
+  <text x="764" y="680" fill="#231913" font-size="21" font-family="Arial, Noto Sans SC, sans-serif">- 用户信息</text>
+  <text x="764" y="712" fill="#231913" font-size="21" font-family="Arial, Noto Sans SC, sans-serif">- 当前店铺订单预览</text>
+  <text x="740" y="760" fill="#231913" font-size="22" font-family="Arial, Noto Sans SC, sans-serif">二级弹窗：</text>
+  <text x="764" y="794" fill="#231913" font-size="21" font-family="Arial, Noto Sans SC, sans-serif">- 收藏店铺</text>
+  <text x="764" y="826" fill="#231913" font-size="21" font-family="Arial, Noto Sans SC, sans-serif">- 历史订单</text>
+  <text x="1040" y="794" fill="#231913" font-size="21" font-family="Arial, Noto Sans SC, sans-serif">- 全局购物车</text>
+  <text x="1040" y="826" fill="#231913" font-size="21" font-family="Arial, Noto Sans SC, sans-serif">- 充值 / 下单确认</text>
+
+  <path d="M570 330L620 330" stroke="#D86034" stroke-width="8" stroke-linecap="round"/>
+  <path d="M650 710L710 710" stroke="#D86034" stroke-width="8" stroke-linecap="round"/>
+</svg>

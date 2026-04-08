@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1900" height="1300" viewBox="0 0 1900 1300">
+  <rect width="1900" height="1300" fill="#f7f1e9"/>
+  <text x="70" y="75" font-family="Arial, Helvetica, sans-serif" font-size="36" font-weight="700" fill="#2f241d">SQLite Schema ER Diagram</text>
+  <text x="70" y="112" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="#705b4c">Core entities as of 2026-04-06</text>
+
+  <g font-family="Arial, Helvetica, sans-serif">
+    <rect x="70" y="170" width="260" height="150" rx="16" fill="#fff" stroke="#c9b09c" stroke-width="2"/>
+    <text x="95" y="210" font-size="24" font-weight="700" fill="#2f241d">users</text>
+    <text x="95" y="245" font-size="17" fill="#705b4c">PK id</text>
+    <text x="95" y="272" font-size="17" fill="#705b4c">name</text>
+    <text x="95" y="299" font-size="17" fill="#705b4c">email</text>
+    <text x="95" y="326" font-size="17" fill="#705b4c">wallet_balance</text>
+
+    <rect x="430" y="170" width="260" height="145" rx="16" fill="#fff" stroke="#c9b09c" stroke-width="2"/>
+    <text x="455" y="210" font-size="24" font-weight="700" fill="#2f241d">merchants</text>
+    <text x="455" y="245" font-size="17" fill="#705b4c">PK id</text>
+    <text x="455" y="272" font-size="17" fill="#705b4c">slug</text>
+    <text x="455" y="299" font-size="17" fill="#705b4c">name</text>
+
+    <rect x="790" y="150" width="300" height="220" rx="16" fill="#fff" stroke="#c9b09c" stroke-width="2"/>
+    <text x="815" y="190" font-size="24" font-weight="700" fill="#2f241d">shops</text>
+    <text x="815" y="225" font-size="17" fill="#705b4c">PK id</text>
+    <text x="815" y="252" font-size="17" fill="#705b4c">FK merchant_id</text>
+    <text x="815" y="279" font-size="17" fill="#705b4c">slug, name, category</text>
+    <text x="815" y="306" font-size="17" fill="#705b4c">delivery_fee, min_order</text>
+    <text x="815" y="333" font-size="17" fill="#705b4c">image_url, image_prompt</text>
+
+    <rect x="1220" y="120" width="320" height="240" rx="16" fill="#fff" stroke="#c9b09c" stroke-width="2"/>
+    <text x="1245" y="160" font-size="24" font-weight="700" fill="#2f241d">products</text>
+    <text x="1245" y="195" font-size="17" fill="#705b4c">PK id</text>
+    <text x="1245" y="222" font-size="17" fill="#705b4c">FK shop_id</text>
+    <text x="1245" y="249" font-size="17" fill="#705b4c">slug, name</text>
+    <text x="1245" y="276" font-size="17" fill="#705b4c">description, price</text>
+    <text x="1245" y="303" font-size="17" fill="#705b4c">image_url, image_prompt</text>
+    <text x="1245" y="330" font-size="17" fill="#705b4c">tags, is_available</text>
+
+    <rect x="1220" y="430" width="340" height="220" rx="16" fill="#fff" stroke="#c9b09c" stroke-width="2"/>
+    <text x="1245" y="470" font-size="24" font-weight="700" fill="#2f241d">product_modifier_groups</text>
+    <text x="1245" y="505" font-size="17" fill="#705b4c">PK id</text>
+    <text x="1245" y="532" font-size="17" fill="#705b4c">FK product_id</text>
+    <text x="1245" y="559" font-size="17" fill="#705b4c">name, selection_type</text>
+    <text x="1245" y="586" font-size="17" fill="#705b4c">required, min_select, max_select</text>
+    <text x="1245" y="613" font-size="17" fill="#705b4c">display_order, is_available</text>
+
+    <rect x="1220" y="730" width="340" height="210" rx="16" fill="#fff" stroke="#c9b09c" stroke-width="2"/>
+    <text x="1245" y="770" font-size="24" font-weight="700" fill="#2f241d">product_modifier_options</text>
+    <text x="1245" y="805" font-size="17" fill="#705b4c">PK id</text>
+    <text x="1245" y="832" font-size="17" fill="#705b4c">FK group_id</text>
+    <text x="1245" y="859" font-size="17" fill="#705b4c">name, price_delta</text>
+    <text x="1245" y="886" font-size="17" fill="#705b4c">is_default, display_order</text>
+
+    <rect x="430" y="450" width="280" height="170" rx="16" fill="#fff" stroke="#c9b09c" stroke-width="2"/>
+    <text x="455" y="490" font-size="24" font-weight="700" fill="#2f241d">favorites</text>
+    <text x="455" y="525" font-size="17" fill="#705b4c">PK id</text>
+    <text x="455" y="552" font-size="17" fill="#705b4c">FK user_id</text>
+    <text x="455" y="579" font-size="17" fill="#705b4c">FK shop_id</text>
+
+    <rect x="430" y="760" width="300" height="190" rx="16" fill="#fff" stroke="#c9b09c" stroke-width="2"/>
+    <text x="455" y="800" font-size="24" font-weight="700" fill="#2f241d">orders</text>
+    <text x="455" y="835" font-size="17" fill="#705b4c">PK id</text>
+    <text x="455" y="862" font-size="17" fill="#705b4c">FK user_id</text>
+    <text x="455" y="889" font-size="17" fill="#705b4c">FK shop_id</text>
+    <text x="455" y="916" font-size="17" fill="#705b4c">status, total_amount</text>
+
+    <rect x="850" y="760" width="320" height="190" rx="16" fill="#fff" stroke="#c9b09c" stroke-width="2"/>
+    <text x="875" y="800" font-size="24" font-weight="700" fill="#2f241d">order_items</text>
+    <text x="875" y="835" font-size="17" fill="#705b4c">PK id</text>
+    <text x="875" y="862" font-size="17" fill="#705b4c">FK order_id</text>
+    <text x="875" y="889" font-size="17" fill="#705b4c">FK product_id</text>
+    <text x="875" y="916" font-size="17" fill="#705b4c">quantity, unit_price, subtotal</text>
+
+    <rect x="850" y="1030" width="380" height="190" rx="16" fill="#fff" stroke="#c9b09c" stroke-width="2"/>
+    <text x="875" y="1070" font-size="24" font-weight="700" fill="#2f241d">order_item_modifier_selections</text>
+    <text x="875" y="1105" font-size="17" fill="#705b4c">PK id</text>
+    <text x="875" y="1132" font-size="17" fill="#705b4c">FK order_item_id</text>
+    <text x="875" y="1159" font-size="17" fill="#705b4c">modifier_group_id / option_id</text>
+    <text x="875" y="1186" font-size="17" fill="#705b4c">group_name, option_name, price_delta</text>
+
+    <rect x="70" y="760" width="280" height="170" rx="16" fill="#fff" stroke="#c9b09c" stroke-width="2"/>
+    <text x="95" y="800" font-size="24" font-weight="700" fill="#2f241d">wallet_transactions</text>
+    <text x="95" y="835" font-size="17" fill="#705b4c">PK id</text>
+    <text x="95" y="862" font-size="17" fill="#705b4c">FK user_id</text>
+    <text x="95" y="889" font-size="17" fill="#705b4c">type, amount, note</text>
+  </g>
+
+  <g stroke="#d86034" stroke-width="4" fill="none">
+    <line x1="690" y1="240" x2="790" y2="240"/>
+    <line x1="1090" y1="240" x2="1220" y2="240"/>
+    <line x1="1380" y1="360" x2="1380" y2="430"/>
+    <line x1="1380" y1="650" x2="1380" y2="730"/>
+    <line x1="210" y1="320" x2="210" y2="760"/>
+    <line x1="330" y1="240" x2="430" y2="520"/>
+    <line x1="940" y1="370" x2="580" y2="760"/>
+    <line x1="580" y1="950" x2="850" y2="855"/>
+    <line x1="1170" y1="855" x2="1220" y2="240"/>
+    <line x1="1010" y1="950" x2="1040" y2="1030"/>
+  </g>
+
+  <g fill="#d86034">
+    <polygon points="790,240 772,230 772,250"/>
+    <polygon points="1220,240 1202,230 1202,250"/>
+    <polygon points="1380,430 1370,412 1390,412"/>
+    <polygon points="1380,730 1370,712 1390,712"/>
+    <polygon points="210,760 200,742 220,742"/>
+    <polygon points="430,520 418,503 438,496"/>
+    <polygon points="580,760 585,739 601,753"/>
+    <polygon points="850,855 832,844 832,864"/>
+    <polygon points="1220,240 1208,257 1228,262"/>
+    <polygon points="1040,1030 1028,1013 1048,1006"/>
+  </g>
+
+  <text x="70" y="1260" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="#705b4c">Legend: arrows show main foreign-key direction or dominant ownership flow. Favorites and wallet transactions hang off users; modifier tables hang off products; order snapshot table hangs off order_items.</text>
+</svg>

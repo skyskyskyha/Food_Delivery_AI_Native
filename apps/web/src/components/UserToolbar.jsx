@@ -1,4 +1,4 @@
-export function UserToolbar({
+﻿export function UserToolbar({
   categories,
   activeCategory,
   onCategoryChange,
@@ -11,7 +11,7 @@ export function UserToolbar({
       <div className="toolbar-top">
         <div>
           <h3>发现商家</h3>
-          <p>只展示用户会看到的商家列表，不混入商家管理功能。</p>
+          <p>用户端只展示商家浏览、点餐和钱包相关功能。</p>
         </div>
         <div className="wallet-chip">
           <span>{user?.name || "Demo User"}</span>
@@ -23,7 +23,7 @@ export function UserToolbar({
         <input
           value={search}
           onChange={(event) => onSearchChange(event.target.value)}
-          placeholder="搜索商家、分类或描述，例如 奶茶 / 牛排 / 炸鸡"
+          placeholder="搜索商家、分类或描述，例如：奶茶 / 牛排 / 炸鸡"
         />
       </div>
 

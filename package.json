@@ -9,6 +9,7 @@
   "scripts": {
     "dev:server": "npm --workspace apps/server run dev",
     "dev:web": "npm --workspace apps/web run dev",
+    "dev:all": "powershell -ExecutionPolicy Bypass -File ./scripts/start-dev.ps1",
     "start:server": "npm --workspace apps/server run start",
     "build:web": "npm --workspace apps/web run build"
   }

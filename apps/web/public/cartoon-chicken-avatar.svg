@@ -1,0 +1,26 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="512" height="512" rx="256" fill="url(#bg)"/>
+  <circle cx="256" cy="286" r="136" fill="#FFF7EA"/>
+  <ellipse cx="199" cy="190" rx="41" ry="58" transform="rotate(-24 199 190)" fill="#FFF7EA"/>
+  <ellipse cx="313" cy="190" rx="41" ry="58" transform="rotate(24 313 190)" fill="#FFF7EA"/>
+  <path d="M257 116L286 154H228L257 116Z" fill="#FF6B43"/>
+  <path d="M221 128L244 162H198L221 128Z" fill="#FF8455"/>
+  <path d="M293 128L316 162H270L293 128Z" fill="#FF8455"/>
+  <circle cx="205" cy="273" r="16" fill="#2B201A"/>
+  <circle cx="307" cy="273" r="16" fill="#2B201A"/>
+  <circle cx="200" cy="267" r="5" fill="#FFF"/>
+  <circle cx="302" cy="267" r="5" fill="#FFF"/>
+  <path d="M256 286L299 318H213L256 286Z" fill="#FFB53F"/>
+  <path d="M256 321L287 306H225L256 321Z" fill="#E8891D"/>
+  <path d="M209 355C222.282 371.957 237.704 380 256 380C274.296 380 289.718 371.957 303 355" stroke="#D96D49" stroke-width="14" stroke-linecap="round"/>
+  <circle cx="174" cy="322" r="18" fill="#FFC9AF"/>
+  <circle cx="338" cy="322" r="18" fill="#FFC9AF"/>
+  <path d="M146 430C177.939 390.826 214.017 370 256 370C297.983 370 334.061 390.826 366 430" stroke="#FFE2B0" stroke-width="22" stroke-linecap="round" opacity="0.9"/>
+  <text x="256" y="470" text-anchor="middle" font-size="36" font-weight="700" font-family="Outfit, 'Noto Sans SC', sans-serif" fill="#FFF7EA">欢迎回来</text>
+  <defs>
+    <linearGradient id="bg" x1="62" y1="57" x2="437" y2="454" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFD15B"/>
+      <stop offset="1" stop-color="#F06C3B"/>
+    </linearGradient>
+  </defs>
+</svg>

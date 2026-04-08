@@ -1,5 +1,5 @@
-export function MerchantForms({
-  shops,
+﻿export function MerchantForms({
+  selectedShop,
   shopForm,
   onShopFormChange,
   onCreateShop,
@@ -30,7 +30,7 @@ export function MerchantForms({
           <input
             value={shopForm.category}
             onChange={(event) => onShopFormChange("category", event.target.value)}
-            placeholder="分类，例如 川菜 / 奶茶"
+            placeholder="分类，例如：奶茶 / 炸鸡 / 牛排"
             required
           />
           <textarea
@@ -64,25 +64,18 @@ export function MerchantForms({
       <section className="panel">
         <div className="panel-title">
           <h3>上架商品</h3>
-          <span>自动生成图片提示词</span>
+          <span>
+            {selectedShop
+              ? `当前店铺：${selectedShop.name}，每个商品只保留一个标签`
+              : "先在顶部选择店铺，再上架商品"}
+          </span>
         </div>
         <form className="form" onSubmit={onCreateProduct}>
-          <select
-            value={productForm.shopId}
-            onChange={(event) => onProductFormChange("shopId", event.target.value)}
-            required
-          >
-            <option value="">选择店铺</option>
-            {shops.map((shop) => (
-              <option key={shop.id} value={shop.id}>
-                {shop.name}
-              </option>
-            ))}
-          </select>
           <input
             value={productForm.name}
             onChange={(event) => onProductFormChange("name", event.target.value)}
             placeholder="商品名称"
+            disabled={!selectedShop}
             required
           />
           <input
@@ -92,6 +85,7 @@ export function MerchantForms({
             step="0.01"
             min="0"
             placeholder="价格"
+            disabled={!selectedShop}
             required
           />
           <textarea
@@ -99,13 +93,15 @@ export function MerchantForms({
             onChange={(event) => onProductFormChange("description", event.target.value)}
             placeholder="商品描述"
             rows="3"
+            disabled={!selectedShop}
           />
           <input
-            value={productForm.tags}
-            onChange={(event) => onProductFormChange("tags", event.target.value)}
-            placeholder="标签，逗号分隔，例如 招牌,热卖,甜口"
+            value={productForm.tag}
+            onChange={(event) => onProductFormChange("tag", event.target.value)}
+            placeholder="商品标签，例如：奶茶饮品 / 甜品 / 套餐"
+            disabled={!selectedShop}
           />
-          <button className="primary-button" type="submit">
+          <button className="primary-button" type="submit" disabled={!selectedShop}>
             创建商品
           </button>
         </form>

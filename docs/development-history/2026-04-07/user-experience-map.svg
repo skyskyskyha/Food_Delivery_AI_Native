@@ -1,0 +1,51 @@
+﻿<svg width="1400" height="940" viewBox="0 0 1400 940" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1400" height="940" rx="32" fill="#F8F3EC"/>
+  <text x="60" y="88" fill="#231913" font-size="44" font-weight="700" font-family="Arial, Noto Sans SC, sans-serif">User Experience Map</text>
+  <text x="60" y="126" fill="#7D6B5D" font-size="22" font-family="Arial, Noto Sans SC, sans-serif">今天用户端最明显的变化：从“单一路径点单”变成“带个人中心和全局购物车的消费界面”</text>
+
+  <rect x="70" y="190" width="280" height="130" rx="24" fill="#FFFDF8" stroke="#E3D3C2"/>
+  <text x="100" y="240" fill="#D86034" font-size="28" font-weight="700" font-family="Arial, Noto Sans SC, sans-serif">浏览商家</text>
+  <text x="100" y="282" fill="#231913" font-size="21" font-family="Arial, Noto Sans SC, sans-serif">搜索、分类、选店铺</text>
+
+  <rect x="420" y="190" width="280" height="130" rx="24" fill="#FFFDF8" stroke="#E3D3C2"/>
+  <text x="450" y="240" fill="#D86034" font-size="28" font-weight="700" font-family="Arial, Noto Sans SC, sans-serif">查看菜品</text>
+  <text x="450" y="282" fill="#231913" font-size="21" font-family="Arial, Noto Sans SC, sans-serif">区分标准单品 / 客制化商品</text>
+
+  <rect x="770" y="190" width="280" height="130" rx="24" fill="#FFFDF8" stroke="#E3D3C2"/>
+  <text x="800" y="240" fill="#D86034" font-size="28" font-weight="700" font-family="Arial, Noto Sans SC, sans-serif">加入购物状态</text>
+  <text x="800" y="282" fill="#231913" font-size="21" font-family="Arial, Noto Sans SC, sans-serif">写入当前店铺 cart 分桶</text>
+
+  <rect x="1120" y="190" width="220" height="130" rx="24" fill="#FFFDF8" stroke="#E3D3C2"/>
+  <text x="1150" y="240" fill="#D86034" font-size="28" font-weight="700" font-family="Arial, Noto Sans SC, sans-serif">确认下单</text>
+  <text x="1150" y="282" fill="#231913" font-size="21" font-family="Arial, Noto Sans SC, sans-serif">二次确认</text>
+
+  <rect x="120" y="440" width="360" height="160" rx="26" fill="#FFFDF8" stroke="#E3D3C2"/>
+  <text x="150" y="490" fill="#8F3618" font-size="28" font-weight="700" font-family="Arial, Noto Sans SC, sans-serif">用户信息卡</text>
+  <text x="150" y="530" fill="#231913" font-size="21" font-family="Arial, Noto Sans SC, sans-serif">余额、头像、充值入口</text>
+  <text x="150" y="562" fill="#231913" font-size="21" font-family="Arial, Noto Sans SC, sans-serif">收藏店铺 / 历史订单 / 购物车按钮</text>
+
+  <rect x="540" y="440" width="360" height="160" rx="26" fill="#FFFDF8" stroke="#E3D3C2"/>
+  <text x="570" y="490" fill="#8F3618" font-size="28" font-weight="700" font-family="Arial, Noto Sans SC, sans-serif">订单预览</text>
+  <text x="570" y="530" fill="#231913" font-size="21" font-family="Arial, Noto Sans SC, sans-serif">只看当前店铺</text>
+  <text x="570" y="562" fill="#231913" font-size="21" font-family="Arial, Noto Sans SC, sans-serif">支持加减数量、合计、配送费</text>
+
+  <rect x="960" y="440" width="320" height="160" rx="26" fill="#FFFDF8" stroke="#E3D3C2"/>
+  <text x="990" y="490" fill="#8F3618" font-size="28" font-weight="700" font-family="Arial, Noto Sans SC, sans-serif">全局购物车弹窗</text>
+  <text x="990" y="530" fill="#231913" font-size="21" font-family="Arial, Noto Sans SC, sans-serif">按店铺分组汇总</text>
+  <text x="990" y="562" fill="#231913" font-size="21" font-family="Arial, Noto Sans SC, sans-serif">点击店铺跳转详情</text>
+
+  <rect x="260" y="690" width="360" height="150" rx="26" fill="#FFFDF8" stroke="#E3D3C2"/>
+  <text x="290" y="740" fill="#8F3618" font-size="28" font-weight="700" font-family="Arial, Noto Sans SC, sans-serif">收藏店铺弹窗</text>
+  <text x="290" y="780" fill="#231913" font-size="21" font-family="Arial, Noto Sans SC, sans-serif">从个人中心进入</text>
+  <text x="290" y="812" fill="#231913" font-size="21" font-family="Arial, Noto Sans SC, sans-serif">点击后跳转对应商家</text>
+
+  <rect x="760" y="690" width="360" height="150" rx="26" fill="#FFFDF8" stroke="#E3D3C2"/>
+  <text x="790" y="740" fill="#8F3618" font-size="28" font-weight="700" font-family="Arial, Noto Sans SC, sans-serif">历史订单弹窗</text>
+  <text x="790" y="780" fill="#231913" font-size="21" font-family="Arial, Noto Sans SC, sans-serif">查看订单号、店铺、明细和金额</text>
+
+  <path d="M350 255L420 255" stroke="#D86034" stroke-width="8" stroke-linecap="round"/>
+  <path d="M700 255L770 255" stroke="#D86034" stroke-width="8" stroke-linecap="round"/>
+  <path d="M1050 255L1120 255" stroke="#D86034" stroke-width="8" stroke-linecap="round"/>
+  <path d="M300 600L380 690" stroke="#D86034" stroke-width="8" stroke-linecap="round"/>
+  <path d="M1080 600L940 690" stroke="#D86034" stroke-width="8" stroke-linecap="round"/>
+</svg>

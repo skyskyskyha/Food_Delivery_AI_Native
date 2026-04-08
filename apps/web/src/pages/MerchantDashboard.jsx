@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { MerchantForms } from "../components/MerchantForms";
 import { MerchantModifierManager } from "../components/MerchantModifierManager";
 import { MerchantShopTable } from "../components/MerchantShopTable";
@@ -16,17 +16,18 @@ const initialShopForm = {
 };
 
 const initialProductForm = {
-  shopId: "",
   name: "",
   description: "",
   price: "",
-  tags: "",
+  tag: "",
 };
 
 export function MerchantDashboard() {
   const [shops, setShops] = useState([]);
   const [prompts, setPrompts] = useState({ shops: [], products: [] });
   const [imageServiceStatus, setImageServiceStatus] = useState(null);
+  const [selectedShopId, setSelectedShopId] = useState("");
+  const [selectedShopDetail, setSelectedShopDetail] = useState(null);
   const [shopForm, setShopForm] = useState(initialShopForm);
   const [productForm, setProductForm] = useState(initialProductForm);
   const [busyShopId, setBusyShopId] = useState(null);
@@ -44,9 +45,35 @@ export function MerchantDashboard() {
     setImageServiceStatus(serviceStatus);
   }
 
+  const selectedShop = shops.find((shop) => shop.id === Number(selectedShopId)) || null;
+
   useEffect(() => {
     loadData().catch(console.error);
   }, []);
+
+  useEffect(() => {
+    if (!shops.length) {
+      setSelectedShopId("");
+      return;
+    }
+
+    setSelectedShopId((current) => {
+      const hasCurrent = shops.some((shop) => shop.id === Number(current));
+      return hasCurrent ? current : String(shops[0].id);
+    });
+  }, [shops]);
+
+  useEffect(() => {
+    if (!selectedShopId) {
+      setSelectedShopDetail(null);
+      return;
+    }
+
+    api
+      .getShopDetail(Number(selectedShopId))
+      .then(setSelectedShopDetail)
+      .catch(console.error);
+  }, [selectedShopId, refreshTick]);
 
   function updateShopForm(field, value) {
     setShopForm((current) => ({ ...current, [field]: value }));
@@ -58,26 +85,28 @@ export function MerchantDashboard() {
 
   async function handleCreateShop(event) {
     event.preventDefault();
-    await api.createMerchantShop({
+    const created = await api.createMerchantShop({
       ...shopForm,
       deliveryFee: Number(shopForm.deliveryFee || 0),
       minOrder: Number(shopForm.minOrder || 0),
     });
     setShopForm(initialShopForm);
     await loadData();
+    setSelectedShopId(String(created.id));
     setRefreshTick((current) => current + 1);
   }
 
   async function handleCreateProduct(event) {
     event.preventDefault();
+    if (!selectedShopId) {
+      return;
+    }
+
     await api.createMerchantProduct({
       ...productForm,
-      shopId: Number(productForm.shopId),
+      shopId: Number(selectedShopId),
       price: Number(productForm.price),
-      tags: productForm.tags
-        .split(",")
-        .map((item) => item.trim())
-        .filter(Boolean),
+      tag: productForm.tag.trim(),
     });
     setProductForm(initialProductForm);
     await loadData();
@@ -104,15 +133,57 @@ export function MerchantDashboard() {
     }
   }
 
+  async function handleMerchantDataChanged() {
+    await loadData();
+    setRefreshTick((current) => current + 1);
+  }
+
   return (
     <main className="merchant-layout">
+      <section className="panel merchant-selector-panel">
+        <div className="panel-title">
+          <div>
+            <h3>当前商家工作台</h3>
+            <span>所有模块都只围绕当前选中的店铺展开</span>
+          </div>
+        </div>
+        <div className="merchant-selector-row">
+          <select
+            value={selectedShopId}
+            onChange={(event) => setSelectedShopId(event.target.value)}
+            disabled={!shops.length}
+          >
+            <option value="">选择店铺</option>
+            {shops.map((shop) => (
+              <option key={shop.id} value={shop.id}>
+                {shop.name}
+              </option>
+            ))}
+          </select>
+          {selectedShop ? (
+            <div className="merchant-selector-meta">
+              <strong>{selectedShop.name}</strong>
+              <span>
+                {selectedShop.category} · {selectedShop.productCount} 个商品
+              </span>
+            </div>
+          ) : (
+            <div className="merchant-selector-meta">
+              <strong>还没有店铺</strong>
+              <span>先创建一家店铺，再继续上架商品和配置规格。</span>
+            </div>
+          )}
+        </div>
+      </section>
+
       <MerchantSummary
-        shops={shops}
-        prompts={prompts}
+        selectedShop={selectedShop}
+        selectedShopDetail={selectedShopDetail}
         imageServiceStatus={imageServiceStatus}
       />
+
       <MerchantForms
-        shops={shops}
+        selectedShop={selectedShop}
         shopForm={shopForm}
         onShopFormChange={updateShopForm}
         onCreateShop={handleCreateShop}
@@ -120,18 +191,22 @@ export function MerchantDashboard() {
         onProductFormChange={updateProductForm}
         onCreateProduct={handleCreateProduct}
       />
+
       <MerchantShopTable
-        shops={shops}
+        shop={selectedShop}
         onGenerateShopImage={handleGenerateShopImage}
         onGenerateSampleMenuImages={handleGenerateSampleMenuImages}
         busyShopId={busyShopId}
       />
+
       <MerchantModifierManager
-        shops={shops}
+        selectedShop={selectedShop}
+        selectedShopDetail={selectedShopDetail}
         refreshKey={refreshTick}
-        onDataChanged={() => setRefreshTick((current) => current + 1)}
+        onDataChanged={handleMerchantDataChanged}
       />
-      <PromptManifest prompts={prompts} />
+
+      <PromptManifest prompts={prompts} selectedShopId={Number(selectedShopId)} />
     </main>
   );
 }
